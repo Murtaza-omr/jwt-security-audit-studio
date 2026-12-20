@@ -1,0 +1,1330 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>استوديو تدقيق JWT وأمان الجلسات | JWT Security &amp; Session Audit Studio — المبرمج مرتضى</title>
+<meta name="description" content="استوديو تدقيق أمني حقيقي لتوكنات JWT في المتصفح: فكّ وتدقيق قواعد ودرجة خطورة شفافة وتحقق توقيع WebCrypto وفحص سرّ ضعيف محلي. A real in-browser JWT security audit studio by Programmer Mortada.">
+<style>
+:root{--bg:#070b18;--bg2:#101331;--card:rgba(255,255,255,.055);--line:rgba(255,255,255,.14);--text:#eef2ff;--muted:#a7b2d8;--acc:#38e1c6;--acc2:#7c8cff;--warn:#ffb648;--bad:#ff5d73;--ok:#3ee08a;--rose:#ff8fa5;--crit:#ff2d55}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:radial-gradient(900px 500px at 85% -5%,rgba(244,63,94,.28),transparent 60%),radial-gradient(800px 480px at 8% 0%,rgba(56,225,198,.20),transparent 60%),radial-gradient(700px 500px at 50% 110%,rgba(124,140,255,.25),transparent 60%),linear-gradient(180deg,var(--bg),var(--bg2) 55%,var(--bg));color:var(--text);min-height:100vh}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 14px 90px}
+.hero{text-align:center;padding:30px 12px 10px;animation:rise .7s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.badge{display:inline-block;padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--acc);font-weight:700;font-size:13px}
+h1{font-size:clamp(25px,5vw,43px);margin:14px 0 8px;line-height:1.4;background:linear-gradient(90deg,#fff,var(--rose),var(--acc));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--muted);max-width:860px;margin:0 auto;line-height:1.9;font-size:15.5px}
+.credit{margin-top:10px;font-weight:800;color:#fff}.credit span{color:var(--acc)}
+.langbtn{margin-top:14px;padding:10px 22px;min-height:44px;border-radius:999px;border:1px solid var(--line);background:linear-gradient(135deg,rgba(244,63,94,.3),rgba(56,225,198,.25));color:#fff;font-weight:800;cursor:pointer;transition:transform .2s;font:inherit}
+.langbtn:hover{transform:translateY(-2px) scale(1.03)}
+.privacy{margin:16px auto 0;max-width:860px;padding:13px 16px;border-radius:16px;border:1px solid rgba(62,224,138,.5);background:rgba(62,224,138,.09);line-height:1.9;font-weight:700;font-size:14.5px}
+.card{margin:18px 0;padding:20px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.03));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 18px 45px rgba(0,0,0,.35);animation:rise .7s ease both}
+.card h2{margin:0 0 6px;font-size:21px;display:flex;align-items:center;gap:10px}
+.ic{display:inline-flex;width:40px;height:40px;align-items:center;justify-content:center;border-radius:12px;background:linear-gradient(135deg,rgba(244,63,94,.35),rgba(56,225,198,.3));flex:none;transition:transform .25s}
+.ic svg{width:23px;height:23px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.card:hover .ic{transform:scale(1.14) rotate(6deg)}
+.ic .spin{transform-origin:center;animation:spin 7s linear infinite}
+.ic .pulse{animation:ipulse 1.8s ease-in-out infinite}
+.ic .bar{transform-origin:bottom;animation:ibar 1.6s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes ipulse{0%,100%{opacity:.45}50%{opacity:1}}
+@keyframes ibar{0%,100%{transform:scaleY(.55)}50%{transform:scaleY(1)}}
+.hint{color:var(--muted);line-height:1.85;font-size:14px;margin:4px 0 14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:12px}
+.kpi{padding:16px 10px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.03));text-align:center;transition:transform .2s}
+.kpi:hover{transform:translateY(-4px) scale(1.02)}
+.kpi .v{font-size:clamp(17px,3vw,26px);font-weight:800;font-variant-numeric:tabular-nums;word-break:break-word}
+.kpi .l{color:var(--muted);font-size:12.5px;margin-top:4px;line-height:1.55}
+.kpi.hot .v{color:var(--ok)}.kpi.cool .v{color:var(--acc2)}.kpi.warm .v{color:var(--warn)}.kpi.rose .v{color:var(--rose)}.kpi.bad .v{color:var(--bad)}
+.kpi.pulse{animation:pulse .55s ease}@keyframes pulse{0%{transform:scale(1)}40%{transform:scale(1.07)}100%{transform:scale(1)}}
+.status{margin-top:14px;padding:14px 16px;border-radius:14px;border:1px solid var(--line);line-height:1.9;font-weight:700;background:rgba(255,255,255,.04)}
+.status.safe{border-color:rgba(62,224,138,.55);background:rgba(62,224,138,.10)}
+.status.unsafe{border-color:rgba(255,182,72,.6);background:rgba(255,182,72,.10)}
+.status.dead{border-color:rgba(255,93,115,.65);background:rgba(255,93,115,.12)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:820px){.two{grid-template-columns:1fr}}
+label.f{display:block;font-size:13.5px;color:var(--muted);font-weight:700;line-height:1.7}
+input,select,textarea{width:100%;margin-top:6px;padding:11px 12px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:rgba(5,8,20,.65);color:#fff;font:inherit;font-size:16px}
+textarea{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px;line-height:1.7;word-break:break-all}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-offset:1px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+button.act{padding:12px 20px;min-height:48px;border-radius:14px;border:1px solid var(--line);background:linear-gradient(135deg,var(--acc),var(--acc2));color:#04121c;font-weight:900;cursor:pointer;font:inherit;transition:transform .18s,filter .18s}
+button.act:hover{transform:translateY(-2px);filter:brightness(1.1)}
+button.ghost{background:rgba(255,255,255,.07);color:#fff}
+button.warnb{background:linear-gradient(135deg,var(--warn),#ff8a5c);color:#231100}
+button.roseb{background:linear-gradient(135deg,#f43f5e,#be123c);color:#fff}
+button:disabled{opacity:.42;filter:grayscale(.6);cursor:not-allowed;transform:none!important}
+canvas.chart{width:100%;height:auto;aspect-ratio:640/250;display:block;border:1px solid var(--line);border-radius:16px;background:rgba(5,8,20,.55)}
+pre.json{margin:0;padding:14px;border:1px solid var(--line);border-radius:16px;background:rgba(5,8,20,.6);overflow:auto;max-height:340px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px;line-height:1.75;direction:ltr;text-align:left;white-space:pre-wrap;word-break:break-word}
+pre.json .k{color:#7dd3fc}pre.json .s{color:#86efac}pre.json .n{color:#fbbf24}pre.json .b{color:#f472b6}pre.json .z{color:#94a3b8}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px;direction:ltr}
+.seg span{padding:7px 12px;border-radius:10px;font-family:ui-monospace,monospace;font-size:12px;border:1px solid var(--line);word-break:break-all}
+.seg .h{background:rgba(244,63,94,.18)}.seg .p{background:rgba(124,140,255,.2)}.seg .s{background:rgba(56,225,198,.16)}
+.finding{border:1px solid var(--line);border-inline-start:5px solid var(--muted);border-radius:14px;padding:13px 15px;margin-top:11px;background:rgba(255,255,255,.04);line-height:1.85;animation:rise .45s ease both}
+.finding.critical{border-inline-start-color:var(--crit)}.finding.high{border-inline-start-color:var(--bad)}
+.finding.medium{border-inline-start-color:var(--warn)}.finding.low{border-inline-start-color:var(--acc2)}.finding.info{border-inline-start-color:var(--acc)}
+.finding b.ttl{font-size:15.5px}.finding .desc{color:var(--muted);font-size:14px}.finding .fix{font-size:14px}.finding .fix b{color:var(--ok)}
+.pill{display:inline-block;padding:3px 11px;border-radius:999px;font-size:12.5px;font-weight:800;border:1px solid var(--line);margin-inline-end:7px}
+.pill.critical{color:#fff;background:#a4133c;border-color:#a4133c}.pill.high{color:var(--bad);border-color:rgba(255,93,115,.55)}
+.pill.medium{color:var(--warn);border-color:rgba(255,182,72,.55)}.pill.low{color:var(--acc2);border-color:rgba(124,140,255,.55)}.pill.info{color:var(--acc);border-color:rgba(56,225,198,.5)}
+.pill.ok{color:var(--ok);border-color:rgba(62,224,138,.5)}.pill.bad{color:var(--bad);border-color:rgba(255,93,115,.55)}.pill.warn{color:var(--warn);border-color:rgba(255,182,72,.55)}
+.ded{color:var(--rose);font-weight:900;font-variant-numeric:tabular-nums}
+.tl{position:relative;height:64px;border:1px solid var(--line);border-radius:16px;background:rgba(5,8,20,.55);margin-top:14px;overflow:hidden}
+.tl .elapsed{position:absolute;top:0;bottom:0;background:linear-gradient(90deg,rgba(56,225,198,.35),rgba(124,140,255,.35));transition:width .6s ease}
+.tl .mark{position:absolute;top:0;bottom:0;width:3px;background:#fff;transform:translateX(-50%)}
+.tl .mark i{position:absolute;top:5px;left:50%;transform:translateX(-50%);font-style:normal;font-size:11px;font-weight:900;background:rgba(5,8,20,.85);padding:2px 7px;border-radius:999px;white-space:nowrap}
+.tl .nowm{background:var(--rose);box-shadow:0 0 12px var(--rose)}
+.countdown{font-size:clamp(20px,4vw,30px);font-weight:900;text-align:center;margin-top:14px;font-variant-numeric:tabular-nums;color:var(--acc)}
+.log{white-space:pre-wrap;max-height:190px;overflow:auto;border:1px solid var(--line);border-radius:14px;padding:12px 16px;background:rgba(5,8,20,.5);line-height:1.9;font-size:13.5px;color:var(--muted)}
+.err{display:none;margin-top:12px;padding:13px 16px;border-radius:14px;border:1px solid rgba(255,93,115,.6);background:rgba(255,93,115,.12);line-height:1.85;font-weight:700}
+.err.show{display:block}
+.okbox{display:none;margin-top:12px;padding:13px 16px;border-radius:14px;border:1px solid rgba(62,224,138,.55);background:rgba(62,224,138,.1);line-height:1.85;font-weight:700}
+.okbox.show{display:block}
+.hist{margin-top:10px;line-height:2;color:var(--muted);font-size:14px}
+.hist div{border-bottom:1px dashed rgba(255,255,255,.12);padding:6px 2px}
+footer{text-align:center;color:var(--muted);line-height:2;padding:26px 10px 6px;font-size:14.5px}
+footer a{color:var(--acc);font-weight:800;text-decoration:none}
+#sabBtn{position:fixed;bottom:20px;inset-inline-end:20px;width:66px;height:66px;border-radius:50%;border:3px solid rgba(255,255,255,.75);background:radial-gradient(circle at 32% 28%,#ff9aa8,#f43f5e 45%,#be123c 80%);cursor:pointer;z-index:60;box-shadow:0 14px 34px rgba(244,63,94,.5);animation:bob 2.6s ease-in-out infinite;padding:0}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+#sabBtn:active{animation:none;transform:scale(.92)}
+.eye{position:absolute;top:24px;width:13px;height:17px;border-radius:50%;background:#fff;overflow:hidden}
+.eye::after{content:"";position:absolute;left:3.5px;top:5px;width:6px;height:7px;border-radius:50%;background:#1a0a12;transform:translate(var(--ex,0px),var(--ey,0px))}
+#eyeL{left:17px}#eyeR{right:17px}
+#sabPanel{position:fixed;bottom:98px;inset-inline-end:16px;width:min(390px,calc(100vw - 32px));max-height:min(560px,calc(100dvh - 130px));display:flex;flex-direction:column;border-radius:22px;border:1px solid var(--line);background:linear-gradient(165deg,#1c1440,#0a0f28);z-index:61;box-shadow:0 26px 60px rgba(0,0,0,.55);overflow:hidden;opacity:0;transform:translateY(14px) scale(.98);visibility:hidden;pointer-events:none;transition:opacity .28s ease,transform .28s ease,visibility 0s linear .28s}
+#sabPanel.open{opacity:1;transform:none;visibility:visible;pointer-events:auto;transition:opacity .28s ease,transform .28s ease}
+#sabPanel header{display:flex;justify-content:space-between;align-items:center;padding:13px 16px;border-bottom:1px solid var(--line);font-weight:900}
+#sabMsgs{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px;min-height:0}
+.msg{max-width:88%;padding:10px 13px;border-radius:16px;line-height:1.8;font-size:14px;white-space:pre-wrap;word-break:break-word}
+.msg.bot{background:rgba(244,63,94,.16);border:1px solid rgba(244,63,94,.4);align-self:flex-start}
+.msg.me{background:rgba(56,225,198,.16);border:1px solid rgba(56,225,198,.4);align-self:flex-end}
+#sabQuick{display:flex;flex-wrap:wrap;gap:7px;padding:0 12px 10px}
+#sabQuick button{padding:8px 12px;min-height:44px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.07);color:#fff;cursor:pointer;font:inherit;font-size:12.5px;font-weight:700}
+#sabForm{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+#sabInput{flex:1;margin:0}
+.finding,.status,.log,.hist{overflow-wrap:anywhere}
+.visually-hidden{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+label.upload{position:relative}
+label.upload:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+button:focus-visible,a:focus-visible,#sabBtn:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.warnbox{display:none;margin-top:12px;padding:13px 16px;border-radius:14px;border:1px solid rgba(255,182,72,.65);background:rgba(255,182,72,.12);line-height:1.85;font-weight:700;overflow-wrap:anywhere}
+.warnbox.show{display:block}
+.tl .mark i.edgeStart{left:0;transform:none}
+.tl .mark i.edgeEnd{left:auto;right:0;transform:none}
+html[dir=rtl] .tl .mark i.edgeStart{left:auto;right:0;transform:none}
+html[dir=rtl] .tl .mark i.edgeEnd{left:0;right:auto;transform:none}
+@media(max-width:640px){.kpis{grid-template-columns:repeat(auto-fit,minmax(104px,1fr))}.card{padding:16px 13px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+  <span class="badge" data-i18n="badge"></span>
+  <h1 data-i18n="title"></h1>
+  <p class="sub" data-i18n="subtitle"></p>
+  <div class="credit"><span data-i18n="credit"></span></div>
+  <button class="langbtn" id="langBtn" type="button">English</button>
+  <div class="privacy" data-i18n="privacy"></div>
+</header>
+
+<section class="card" id="dashCard" aria-label="dashboard">
+  <h2><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path class="bar" d="M5 20V10"/><path class="bar" d="M12 20V4"/><path class="bar" d="M19 20v-7"/></svg></span><span data-i18n="dashTitle"></span></h2>
+  <p class="hint" data-i18n="dashHint"></p>
+  <div class="kpis">
+    <div class="kpi rose" id="kScoreBox"><div class="v" id="kScore">—</div><div class="l" data-i18n="kScore"></div></div>
+    <div class="kpi bad"><div class="v" id="kFindings">—</div><div class="l" data-i18n="kFindings"></div></div>
+    <div class="kpi" id="kValidBox"><div class="v" id="kValid">—</div><div class="l" data-i18n="kValid"></div></div>
+    <div class="kpi warm"><div class="v" id="kRemain">—</div><div class="l" data-i18n="kRemain"></div></div>
+    <div class="kpi cool"><div class="v" id="kAlg">—</div><div class="l" data-i18n="kAlg"></div></div>
+    <div class="kpi" id="kSigBox"><div class="v" id="kSig">—</div><div class="l" data-i18n="kSig"></div></div>
+    <div class="kpi"><div class="v" id="kClaims">—</div><div class="l" data-i18n="kClaims"></div></div>
+    <div class="kpi cool"><div class="v" id="kLast">—</div><div class="l" data-i18n="kLast"></div></div>
+  </div>
+  <div class="status" id="dashStatus" aria-live="polite"></div>
+  <div class="two" style="margin-top:16px">
+    <div><p class="hint" data-i18n="sevChartLabel"></p><canvas class="chart" id="sevChart" width="640" height="250" role="img" aria-label="Findings by severity chart"></canvas></div>
+    <div><p class="hint" data-i18n="lifeChartLabel"></p><canvas class="chart" id="lifeChart" width="640" height="250" role="img" aria-label="Token lifetime chart"></canvas></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path class="pulse" d="M12 3l7 3v5c0 5-3.2 8.4-7 10-3.8-1.6-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></span><span data-i18n="inputTitle"></span></h2>
+  <p class="hint" data-i18n="inputHint"></p>
+  <label class="f"><span data-i18n="tokenLabel"></span>
+    <textarea id="tokenInput" rows="5" dir="ltr" spellcheck="false" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.…"></textarea></label>
+  <div class="btns">
+    <button class="act" id="auditBtn" type="button" data-i18n="auditBtn"></button>
+    <label class="act ghost upload" style="display:inline-flex;align-items:center;padding:12px 20px;min-height:48px;border-radius:14px;border:1px solid var(--line);cursor:pointer;font-weight:900"><span data-i18n="uploadBtn"></span><input id="fileInput" class="visually-hidden" type="file" accept=".txt,.jwt,.json,text/plain"></label>
+    <button class="act ghost" id="clearBtn" type="button" data-i18n="clearBtn"></button>
+  </div>
+  <p class="hint" style="margin-top:16px" data-i18n="samplesHint"></p>
+  <div class="btns" style="margin-top:6px">
+    <button class="act ghost" type="button" data-sample="good" data-i18n="sGood"></button>
+    <button class="act ghost" type="button" data-sample="expired" data-i18n="sExpired"></button>
+    <button class="act ghost" type="button" data-sample="none" data-i18n="sNone"></button>
+    <button class="act ghost" type="button" data-sample="weak" data-i18n="sWeak"></button>
+    <button class="act ghost" type="button" data-sample="kid" data-i18n="sKid"></button>
+  </div>
+  <div class="err" id="inputErr" role="alert"></div>
+  <div class="seg" id="segView" aria-hidden="true"></div>
+</section>
+
+<section class="card">
+  <h2><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h3"/><path d="M16 5h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-3"/><path class="pulse" d="M12 8v8"/></svg></span><span data-i18n="decodedTitle"></span></h2>
+  <p class="hint" data-i18n="decodedHint"></p>
+  <div class="two">
+    <div><p class="hint"><b>Header</b></p><pre class="json" id="headerJson" tabindex="0">—</pre></div>
+    <div><p class="hint"><b>Payload</b></p><pre class="json" id="payloadJson" tabindex="0">—</pre></div>
+  </div>
+  <div class="status" id="sigInfo"></div>
+</section>
+
+<section class="card">
+  <h2><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path class="pulse" d="M21 21l-4.3-4.3"/><path d="M11 8v3l2 2"/></svg></span><span data-i18n="findingsTitle"></span></h2>
+  <p class="hint" data-i18n="findingsHint"></p>
+  <div id="findingsList"></div>
+</section>
+
+<section class="card">
+  <h2><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path class="pulse" d="M11 12l9-9"/><path d="M17 4l3 3M14 7l2 2"/></svg></span><span data-i18n="verifyTitle"></span></h2>
+  <p class="hint" data-i18n="verifyHint"></p>
+  <div class="grid">
+    <label class="f"><span data-i18n="secretLabel"></span>
+      <input id="secretInput" type="password" dir="ltr" autocomplete="off" spellcheck="false"></label>
+    <label class="f"><span data-i18n="jwkLabel"></span>
+      <textarea id="jwkInput" rows="3" dir="ltr" spellcheck="false" placeholder='{"kty":"RSA","n":"…","e":"AQAB"}'></textarea></label>
+  </div>
+  <div class="btns">
+    <button class="act" id="verifyBtn" type="button" data-i18n="verifyBtn"></button>
+    <button class="act warnb" id="dictBtn" type="button" data-i18n="dictBtn"></button>
+  </div>
+  <p class="hint" style="margin-top:12px" data-i18n="dictHint"></p>
+  <p class="hint" style="margin-top:12px" data-i18n="verifyUnsupportedNote"></p>
+  <div class="okbox" id="verifyOk" aria-live="polite"></div>
+  <div class="err" id="verifyErr" aria-live="polite"></div>
+</section>
+
+<section class="card">
+  <h2><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path class="spin" d="M12 7v5l3 3"/></svg></span><span data-i18n="timelineTitle"></span></h2>
+  <p class="hint" data-i18n="timelineHint"></p>
+  <div class="tl" id="timeline"></div>
+  <div class="countdown" id="countdown">—</div>
+  <div class="status" id="timelineInfo"></div>
+</section>
+
+<section class="card">
+  <h2><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle class="pulse" cx="12" cy="12" r="4"/></svg></span><span data-i18n="genTitle"></span></h2>
+  <p class="hint" data-i18n="genHint"></p>
+  <div class="two">
+    <label class="f"><span data-i18n="genClaimsLabel"></span>
+      <textarea id="genClaims" rows="8" dir="ltr" spellcheck="false"></textarea></label>
+    <div>
+      <label class="f"><span data-i18n="genSecretLabel"></span>
+        <input id="genSecret" type="text" dir="ltr" autocomplete="off" spellcheck="false"></label>
+      <div class="btns">
+        <button class="act ghost" id="genSecretBtn" type="button" data-i18n="genSecretBtn"></button>
+        <button class="act ghost" id="genTimesBtn" type="button" data-i18n="genTimesBtn"></button>
+        <button class="act" id="genBtn" type="button" data-i18n="genBtn"></button>
+      </div>
+      <label class="f" style="margin-top:14px"><span data-i18n="genOutLabel"></span>
+        <textarea id="genOut" rows="4" dir="ltr" readonly spellcheck="false"></textarea></label>
+      <div class="btns">
+        <button class="act ghost" id="genCopyBtn" type="button" data-i18n="copyBtn"></button>
+        <button class="act ghost" id="genAuditBtn" type="button" data-i18n="genAuditBtn"></button>
+      </div>
+    </div>
+  </div>
+  <div class="warnbox" id="genWarn" aria-live="polite"></div>
+  <div class="err" id="genErr" aria-live="polite"></div>
+</section>
+
+<section class="card">
+  <h2><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v11"/><path class="pulse" d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg></span><span data-i18n="exportTitle"></span></h2>
+  <p class="hint" data-i18n="exportHint"></p>
+  <div class="btns">
+    <button class="act" id="exportBtn" type="button" data-i18n="exportBtn"></button>
+    <button class="act ghost" id="copySummaryBtn" type="button" data-i18n="copySummaryBtn"></button>
+    <button class="act ghost" id="clearHistBtn" type="button" data-i18n="clearHistBtn"></button>
+  </div>
+  <p class="hint" style="margin-top:16px"><b data-i18n="histTitle"></b></p>
+  <div class="err" id="exportErr" aria-live="polite"></div>
+  <div class="hist" id="histList" tabindex="0"></div>
+</section>
+
+<section class="card">
+  <h2><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path class="pulse" d="M9 9h6M9 13h6M9 17h4"/></svg></span><span data-i18n="logTitle"></span></h2>
+  <div class="log" id="logBox" aria-live="polite" tabindex="0"></div>
+</section>
+
+<footer>
+  <div><b data-i18n="credit"></b></div>
+  <div><span data-i18n="contactLabel"></span>
+    Instagram <a href="https://instagram.com/hd34" target="_blank" rel="noopener">@hd34</a> ·
+    <a href="tel:+17633422732">+17633422732</a> · <a href="tel:+447576061496">+447576061496</a>
+  </div>
+</footer>
+</div>
+
+<button id="sabBtn" type="button" aria-label="Sabouna AI" aria-expanded="false" aria-controls="sabPanel">
+  <span class="eye" id="eyeL"></span><span class="eye" id="eyeR"></span>
+</button>
+<div id="sabPanel" role="dialog" aria-label="Sabouna AI">
+  <header><span>🔴 <span data-i18n="sabName"></span></span><button id="sabClose" type="button" class="ghost act" style="padding:6px 14px;min-height:44px" aria-label="Close Sabouna AI">✕</button></header>
+  <div id="sabMsgs" aria-live="polite" tabindex="0"></div>
+  <div id="sabQuick"></div>
+  <form id="sabForm"><input id="sabInput" type="text" autocomplete="off" aria-label="Ask Sabouna AI"><button class="act" type="submit" data-i18n="sabSend"></button></form>
+</div>
+
+<script>
+"use strict";
+/*CORE-BEGIN — pure JWT logic, no DOM (also extracted and tested with node)*/
+function b64urlToBytes(s){
+  if(typeof s!=="string")throw new Error("not a string");
+  if(/[+/=]/.test(s))throw new Error("standard base64 (+/=) is not Base64URL");
+  if(/[^A-Za-z0-9_-]/.test(s))throw new Error("invalid base64url characters");
+  if(s.length%4===1)throw new Error("invalid base64url length");
+  let b=s.replace(/-/g,"+").replace(/_/g,"/");
+  while(b.length%4)b+="=";
+  const bin=(typeof atob==="function")?atob(b):Buffer.from(b,"base64").toString("binary");
+  const out=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++)out[i]=bin.charCodeAt(i);
+  return out;
+}
+function bytesToB64url(bytes){
+  let bin="";const u8=bytes instanceof Uint8Array?bytes:new Uint8Array(bytes);
+  for(let i=0;i<u8.length;i+=0x8000)bin+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));
+  const b=(typeof btoa==="function")?btoa(bin):Buffer.from(bin,"binary").toString("base64");
+  return b.replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+}
+function b64urlDecodeJson(s){
+  const bytes=b64urlToBytes(s);
+  const text=(typeof TextDecoder!=="undefined")?new TextDecoder("utf-8",{fatal:true}).decode(bytes)
+    :Buffer.from(bytes).toString("utf8");
+  return JSON.parse(text);
+}
+function parseJwt(raw){
+  const token=String(raw||"").trim().replace(/^Bearer\s+/i,"");
+  if(!token)return{ok:false,error:"empty"};
+  const parts=token.split(".");
+  if(parts.length===5){
+    let h=null;try{h=b64urlDecodeJson(parts[0]);}catch(e){}
+    if(h&&typeof h==="object"&&!Array.isArray(h)&&typeof h.enc==="string"&&h.enc)
+      return{ok:false,error:"jwe",parts};
+    return{ok:false,error:"parts",count:5};
+  }
+  if(parts.length!==3)return{ok:false,error:"parts",count:parts.length};
+  if(parts.some(x=>/[+/=]/.test(x)))return{ok:false,error:"b64std"};
+  let header,payload;
+  try{header=b64urlDecodeJson(parts[0]);}catch(e){return{ok:false,error:"header",detail:String(e&&e.message||e)};}
+  try{payload=b64urlDecodeJson(parts[1]);}catch(e){return{ok:false,error:"payload",detail:String(e&&e.message||e)};}
+  if(!header||typeof header!=="object"||Array.isArray(header))return{ok:false,error:"headerType"};
+  if(!payload||typeof payload!=="object"||Array.isArray(payload))return{ok:false,error:"payloadType"};
+  let sigBytes=0;
+  try{sigBytes=parts[2]?b64urlToBytes(parts[2]).length:0;}catch(e){return{ok:false,error:"signature",detail:String(e&&e.message||e)};}
+  return{ok:true,token,parts,header,payload,signature:parts[2],sigBytes,signingInput:parts[0]+"."+parts[1]};
+}
+function keyTokens(k){
+  return String(k).replace(/([a-z0-9])([A-Z])/g,"$1 $2").replace(/([A-Z]+)([A-Z][a-z])/g,"$1 $2")
+    .toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+}
+const SENSITIVE_SINGLE=["password","passwd","pwd","secret","ssn","card","cvv","pin","otp","iban",
+  "apikey","privatekey","accesstoken","refreshtoken","creditcard","cardnumber","bankaccount","socialsecurity"];
+const SENSITIVE_PHRASES=[["social","security"],["card","number"],["credit","card"],["api","key"],
+  ["private","key"],["access","key"],["access","token"],["refresh","token"],["bank","account"],["secret","key"],["pass","word"]];
+function isSensitiveKey(k){
+  const tk=keyTokens(k);
+  if(tk.some(t=>SENSITIVE_SINGLE.includes(t)))return true;
+  return SENSITIVE_PHRASES.some(ph=>{
+    for(let i=0;i+ph.length<=tk.length;i++)
+      if(ph.every((w,j)=>tk[i+j]===w))return true;
+    return false;});
+}
+function collectSensitive(obj,prefix,depth,out){
+  if(!obj||typeof obj!=="object"||depth>3)return out;
+  Object.keys(obj).forEach(k=>{
+    const path=Array.isArray(obj)?prefix+"["+k+"]":prefix+"."+k;
+    if(isSensitiveKey(k))out.push(path);
+    if(obj[k]&&typeof obj[k]==="object")collectSensitive(obj[k],path,depth+1,out);
+  });
+  return out;
+}
+function gradeFor(score){return score>=90?"A":score>=75?"B":score>=55?"C":score>=35?"D":"F";}
+function auditJwt(header,payload,sigBytes,nowSec){
+  const now=typeof nowSec==="number"?nowSec:Math.floor(Date.now()/1000);
+  const F=[];
+  const add=(sev,ded,id,tAr,tEn,dAr,dEn,fAr,fEn)=>F.push({sev,ded,id,titleAr:tAr,titleEn:tEn,descAr:dAr,descEn:dEn,fixAr:fAr,fixEn:fEn});
+  const alg=typeof header.alg==="string"?header.alg.trim():"";
+  if(!alg)add("critical",40,"alg-missing","خوارزمية التوقيع مفقودة (alg)","Missing signing algorithm (alg)",
+    "الترويسة بلا alg، فلا يعرف الخادم كيف يتحقق — أي قبول هنا يعني قبول أي توكن.","The header has no alg, so the server cannot know how to verify — accepting this means accepting any token.",
+    "ثبّت خوارزمية واحدة متوقعة على الخادم وارفض ما عداها.","Pin one expected algorithm on the server and reject everything else.");
+  else if(alg.toLowerCase()==="none")add("critical",50,"alg-none","خوارزمية none — توكن بلا توقيع","alg=none — unsigned token",
+    "أي شخص يستطيع صناعة توكن كهذا بأي مطالبات (مثلاً دور admin) دون أي سرّ.","Anyone can forge such a token with any claims (e.g. an admin role) without any secret.",
+    "ارفض alg=none نهائياً على الخادم وثبّت قائمة خوارزميات مسموحة.","Reject alg=none outright on the server and pin an algorithm allow-list.");
+  else if(/^HS(256|384|512)$/.test(alg))add("info",0,"alg-hmac","HMAC متماثل ("+alg+")","Symmetric HMAC ("+alg+")",
+    "التوقيع والتحقق بنفس السرّ المشترك: كل خدمة تتحقق تستطيع أيضاً التوقيع والتزوير. آمن فقط إذا بقي السرّ قوياً ومحصوراً.","Signing and verifying share one secret: every verifier can also forge. Safe only if the secret stays strong and confined.",
+    "لأنظمة متعددة الخدمات فضّل RS256/ES256 بمفتاح خاص عند المُصدِر فقط، وسرّ HMAC عشوائي 32 بايت على الأقل.","For multi-service systems prefer RS256/ES256 with the private key only at the issuer; HMAC secrets must be random and at least 32 bytes.");
+  else if(!/^(RS|PS|ES)(256|384|512)$/.test(alg)&&alg!=="EdDSA")add("medium",10,"alg-unknown","خوارزمية غير معروفة: "+alg,"Unknown algorithm: "+alg,
+    "خوارزمية غير قياسية قد تعني مكتبة ضعيفة أو إعداداً خاطئاً.","A non-standard algorithm can mean a weak library or misconfiguration.",
+    "استخدم خوارزمية قياسية (RS256 أو ES256 أو HS256 بسرّ قوي) وثبّتها على الخادم.","Use a standard algorithm (RS256, ES256, or HS256 with a strong secret) and pin it on the server.");
+  if(alg&&alg.toLowerCase()!=="none"&&sigBytes===0)add("critical",50,"sig-empty","التوقيع فارغ","Empty signature",
+    "جزء التوقيع فارغ رغم أن الخوارزمية تتطلب توقيعاً — قبول هذا يعني قبول أي مطالبات.","The signature part is empty although the algorithm requires one — accepting this means accepting any claims.",
+    "ارفض أي توكن بلا توقيع، وتحقق دائماً قبل قراءة المطالبات.","Reject unsigned tokens and always verify before trusting claims.");
+  const HS_LEN={HS256:32,HS384:48,HS512:64};
+  if(HS_LEN[alg]&&sigBytes>0&&sigBytes<HS_LEN[alg])
+    add("medium",10,"sig-short","توقيع "+alg+" قصير ("+sigBytes+" بايت، المتوقع "+HS_LEN[alg]+")","Short "+alg+" signature ("+sigBytes+" bytes, expected "+HS_LEN[alg]+")",
+      "توقيع HMAC الصحيح بطول ثابت؛ الأقصر يعني قصّاً أو تزويراً.","A genuine HMAC signature has a fixed length; shorter means truncation or forgery.",
+      "ارفض التوقيعات مقصوصة الطول وتحقق بالمكتبة القياسية كاملة.","Reject truncated signatures and verify with a standard library in full.");
+  if(/^RS(256|384|512)$/.test(alg)&&sigBytes>0&&![128,256,384,512,1024].includes(sigBytes))
+    add("low",5,"sig-length-odd","طول توقيع RSA غير معتاد ("+sigBytes+" بايت)","Unusual RSA signature length ("+sigBytes+" bytes)",
+      "توقيع RSA يساوي حجم المفتاح عادة (256 بايت لمفتاح 2048-بت، 384 لـ3072، 512 لـ4096)؛ هذا الطول لا يطابق أي حجم معتاد.","An RSA signature normally equals the key size (256 bytes for 2048-bit, 384 for 3072, 512 for 4096); this length matches no usual size.",
+      "تحقق أن المفتاح والتوقيع من مكتبة قياسية وارفض الأطوال الشاذة.","Confirm key and signature come from a standard library and reject odd lengths.");
+  const ES_LEN={ES256:64,ES384:96,ES512:132};
+  if(ES_LEN[alg]&&sigBytes>0&&sigBytes!==ES_LEN[alg])
+    add("low",5,"sig-length-odd","طول توقيع ECDSA غير معتاد ("+sigBytes+" بايت، المتوقع "+ES_LEN[alg]+")","Unusual ECDSA signature length ("+sigBytes+" bytes, expected "+ES_LEN[alg]+")",
+      "توقيع JWS بصيغة ECDSA طوله ثابت لكل منحنى؛ اختلافه يعني صيغة خاطئة أو تزويراً.","A JWS ECDSA signature has a fixed length per curve; a different length means wrong encoding or forgery.",
+      "استخدم صيغة r||s الخام القياسية في JWS وارفض غيرها.","Use the standard raw r||s JWS encoding and reject anything else.");
+  const typ=typeof header.typ==="string"?header.typ:"";
+  if(!typ)add("low",5,"typ-missing","typ مفقود","Missing typ",
+    "غياب typ يسهّل خلط أنواع التوكنات (مثلاً استخدام توكن تحديث كتوكن وصول).","A missing typ eases token-type confusion (e.g. using a refresh token as an access token).",
+    "ضع typ صريحاً (JWT أو at+jwt) وتحقق منه على الخادم.","Set an explicit typ (JWT or at+jwt) and check it on the server.");
+  else if(!/^(jwt|at\+jwt)$/i.test(typ))add("low",5,"typ-odd","typ غير معتاد: "+typ,"Unusual typ: "+typ,
+    "قيمة typ غير قياسية قد تدل على خلط أنواع أو مكتبة غير سليمة.","A non-standard typ may indicate type confusion or a faulty library.",
+    "استخدم JWT أو at+jwt وتحقق من القيمة على الخادم.","Use JWT or at+jwt and validate the value on the server.");
+  if("kid" in header){
+    const kid=header.kid;
+    if(typeof kid!=="string"||!kid.trim())
+      add("low",3,"kid-type","kid غير نصي أو فارغ","kid is non-string or empty",
+        "معرّف مفتاح ليس نصاً غير فارغ قد يربك مكتبات التحقق أو يمرّ بفحوص ضعيفة.","A key id that is not a non-empty string can confuse verification libraries or slip past weak checks.",
+        "اجعل kid نصاً غير فارغ يطابق قائمة مفاتيح معروفة فقط.","Make kid a non-empty string matching a known key list only.");
+    else if(kid.includes("\0")||/(\.\.|%2f|%5c|['";|`]|\$\(|\$\{|--|union(?:\s|%20|\+)+select|\bor\s+1\s*=\s*1\b)/i.test(kid))
+      add("high",20,"kid-injection","kid يحمل نمط حقن: "+kid,"kid carries an injection pattern: "+kid,
+        "إذا استخدم الخادم kid كمسار ملف أو داخل استعلام أو أمر، فهذا النمط قد يقود لاجتياز مسارات أو حقن SQL أو تنفيذ أوامر.","If the server uses kid as a file path, inside a query, or in a command, this pattern can lead to path traversal, SQL injection, or command execution.",
+        "طابِق kid ضد قائمة مفاتيح معروفة فقط، ولا تستخدمه أبداً كمسار أو جزء استعلام.","Match kid only against a known key list; never use it as a path or query fragment.");
+    else add("info",0,"kid-present","kid موجود: "+kid,"kid present: "+kid,
+      "معرّف مفتاح طبيعي، لكن يجب أن يطابق قائمة معروفة على الخادم فقط.","A normal key id, but it must match a server-side known list only.",
+      "ارفض أي kid غير معروف.","Reject any unknown kid.");
+  }
+  ["jku","x5u"].forEach(k=>{
+    if(!(k in header))return;
+    if(typeof header[k]==="string"&&header[k])
+      add("high",20,k+"-external","رابط مفتاح خارجي "+k+": "+header[k],"External key URL "+k+": "+header[k],
+        "إذا جلب الخادم المفتاح من رابط داخل التوكن نفسه، يستطيع المهاجم توجيهه لمفتاحه هو وتزوير أي توكن.","If the server fetches the key from a URL inside the token itself, an attacker can point it at their own key and forge anything.",
+        "تجاهل jku/x5u من التوكن؛ اجلب المفاتيح من نطاق المُصدِر الموثوق فقط مع قائمة سماح.","Ignore jku/x5u from the token; fetch keys only from the trusted issuer domain with an allow-list.");
+    else add("medium",8,k+"-type",k+" غير نصي أو فارغ",k+" is non-string or empty",
+      "رابط مفتاح ليس نصاً سليماً قد يربك مكتبات التحقق أو يتجاوز فحوص القائمة البيضاء.","A key URL that is not a proper string can confuse verification libraries or bypass allow-list checks.",
+      "ارفض أي jku/x5u من التوكن أصلاً، وبأي نوع كان.","Reject any jku/x5u from the token outright, whatever its type.");
+  });
+  if("x5c" in header)
+    add("high",20,"x5c-embedded","شهادة x5c مضمّنة داخل الترويسة","Embedded x5c certificate in header",
+      "سلسلة شهادات يحملها التوكن نفسه: إن وثق بها الخادم دون التحقق من سلسلتها لجذر موثوق، صنع المهاجم شهادته ووقّع بأي مطالبات.","A certificate chain carried by the token itself: if the server trusts it without validating the chain to a trusted root, an attacker mints their own certificate and signs any claims.",
+      "تجاهل x5c من التوكن أو تحقق من سلسلته كاملة حتى جذر موثوق مع تثبيت المُصدِر.","Ignore x5c from the token, or validate its full chain to a trusted root with issuer pinning.");
+  if("jwk" in header)
+    add("high",20,"jwk-embedded","مفتاح jwk مضمّن داخل الترويسة","Embedded jwk key in header",
+      "مفتاح عام يحمله التوكن نفسه: إن تحقق الخادم بهذا المفتاح المضمّن، ولّد المهاجم زوج مفاتيحه ووقّع توكناً بأي مطالبات يمرّ التحقق.","A public key carried by the token itself: if the server verifies with this embedded key, an attacker generates their own key pair and signs a token with any claims that passes verification.",
+      "تجاهل jwk المضمّن نهائياً؛ المفاتيح تأتي من المُصدِر الموثوق فقط (JWKS ثابت).","Ignore embedded jwk outright; keys must come only from the trusted issuer (fixed JWKS).");
+  if("crit" in header){
+    if(!Array.isArray(header.crit))
+      add("medium",8,"crit-type","crit ليست مصفوفة","crit is not an array",
+        "مواصفة JWS تشترط أن تكون crit مصفوفة أسماء؛ غير ذلك قد يربك المكتبات أو يتجاوز فهم الامتدادات الحرجة.","JWS requires crit to be an array of names; anything else can confuse libraries or bypass critical-extension handling.",
+        "ارفض التوكن إن لم تكن crit مصفوفة نصوص مدعومة صراحة.","Reject the token unless crit is an array of explicitly supported names.");
+    else if(header.crit.length)
+      add("medium",8,"crit","ترويسة crit موجودة: "+header.crit.join(", "),"crit header present: "+header.crit.join(", "),
+        "امتدادات حرجة يجب أن يفهمها وينفذها الخادم وإلا وجب رفض التوكن.","Critical extensions must be understood and processed by the server, otherwise the token must be rejected.",
+        "ارفض أي crit لا تدعمه مكتبتك صراحة.","Reject any crit your library does not explicitly support.");
+  }
+  const claimNum=(name,ded)=>{
+    if(payload[name]===undefined)return null;
+    const v=payload[name];
+    if(typeof v==="number"&&isFinite(v))return v;
+    add(ded>=15?"high":"medium",ded,name+"-type","نوع "+name+" غير صالح (ليس رقماً)","Invalid "+name+" type (not a number)",
+      name+" يجب أن يكون رقماً (ثوانٍ منذ epoch)؛ قيمة بنوع آخر قد تُفسَّر بطرق مختلفة بين المكتبات أو تتجاوز فحص الصلاحية.",""+name+" must be a number (epoch seconds); another type may be interpreted differently across libraries or bypass validity checks.",
+      "ارفض أي توكن مطالباته الزمنية ليست أرقاماً، ولا تحوّل الأنواع ضمنياً.","Reject tokens whose time claims are not numbers; never coerce types implicitly.");
+    return null;
+  };
+  const exp=claimNum("exp",15),iat=claimNum("iat",8),nbf=claimNum("nbf",8);
+  let lifetime=null,validity="unknown";
+  if(payload.exp===undefined){add("high",25,"exp-missing","لا يوجد exp — التوكن لا ينتهي أبداً","No exp — token never expires",
+    "توكن مسرّب بلا انتهاء يبقى صالحاً للأبد ولا يمكن إلغاؤه عملياً.","A leaked token with no expiry stays valid forever and cannot practically be revoked.",
+    "ضع exp قصيراً لتوكنات الوصول (دقائق) مع توكن تحديث منفصل قابل للإلغاء.","Set a short exp for access tokens (minutes) with a separate revocable refresh token.");
+    validity="no-exp";}
+  else if(exp===null)validity="invalid";
+  else if(exp<=now){add("high",20,"exp-expired","التوكن منتهي الصلاحية","Token expired",
+    "انتهى exp قبل "+(now-exp)+" ثانية. أي خادم يقبله الآن معطّل التحقق.","exp passed "+(now-exp)+" seconds ago. Any server still accepting it has broken validation.",
+    "ارفض المنتهي دائماً مع هامش ساعة صغير (60 ثانية كحد أقصى).","Always reject expired tokens, with at most a small 60s clock skew.");
+    validity="expired";}
+  else{validity="valid";
+    if(exp-now<600)add("low",2,"exp-soon","ينتهي قريباً جداً (خلال 10 دقائق)","Expires very soon (within 10 minutes)",
+      "متبقٍّ "+(exp-now)+" ثانية فقط — خطط للتحديث قبل الانتهاء.","Only "+(exp-now)+" seconds left — refresh before it lapses.",
+      "جدّد التوكن استباقياً قبل انتهائه.","Refresh proactively before expiry.");}
+  if(exp!==null&&((iat!==null&&iat>exp)||(nbf!==null&&nbf>exp)))
+    add("medium",12,"window-invalid","نافذة صلاحية غير صالحة (iat/nbf بعد exp)","Invalid validity window (iat/nbf after exp)",
+      "وقت الإصدار أو البدء بعد وقت الانتهاء: توكن لا يمكن أن يكون سارياً في أي لحظة، ويدل على مُصدِر معطّل أو توكن مصنوع.","Issued-at or not-before is after expiry: a token that can never be valid at any moment, signalling a broken issuer or a crafted token.",
+      "ارفض أي توكن iat أو nbf فيه أكبر من exp، وأصلح ساعة/منطق المُصدِر.","Reject any token whose iat or nbf exceeds exp, and fix the issuer clock/logic.");
+  if(iat!==null&&exp!==null)lifetime=exp-iat;
+  const lifeBasis=lifetime!==null&&lifetime>0?lifetime:(exp!==null&&exp>now?exp-now:null);
+  if(lifeBasis!==null){
+    const basisAr=lifetime!==null?"من iat إلى exp":"المتبقي وحده حتى exp (بلا iat صالح)";
+    const basisEn=lifetime!==null?"iat to exp":"the remaining time to exp alone (no valid iat)";
+    if(lifeBasis>30*86400)add("high",20,"life-very-long","عمر التوكن طويل جداً: "+Math.round(lifeBasis/86400)+" يوم","Very long token lifetime: "+Math.round(lifeBasis/86400)+" days",
+      basisAr+" أكثر من 30 يوماً: نافذة استغلال ضخمة عند التسريب.",basisEn+" spans over 30 days: a huge exploitation window if leaked.",
+      "قصّر عمر توكن الوصول لدقائق/ساعات واستخدم تحديثاً دوّاراً قابلاً للإلغاء.","Shorten access-token life to minutes/hours and use rotating revocable refresh.");
+    else if(lifeBasis>7*86400)add("medium",12,"life-long","عمر التوكن طويل: "+Math.round(lifeBasis/86400)+" يوم","Long token lifetime: "+Math.round(lifeBasis/86400)+" days",
+      basisAr+" أكثر من أسبوع: يزيد خطر التسريب.",basisEn+" spans over a week: leak risk grows.",
+      "قصّر العمر وفعّل إلغاء الجلسات من الخادم.","Shorten the lifetime and enable server-side session revocation.");
+    else if(lifeBasis>86400)add("low",5,"life-day","عمر التوكن أكثر من يوم ("+Math.round(lifeBasis/3600)+" ساعة)","Lifetime over a day ("+Math.round(lifeBasis/3600)+" hours)",
+      "مقبول لبعض الجلسات، لكن توكنات الوصول الأقصر أكثر أماناً.","Acceptable for some sessions, but shorter access tokens are safer.",
+      "فكّر بعمر أقصر مع تحديث صامت.","Consider a shorter life with silent refresh.");}
+  if(nbf!==null&&nbf>now){add("medium",10,"nbf-future","nbf في المستقبل — لم يبدأ بعد","nbf in the future — not yet valid",
+    "التوكن لا يصلح قبل "+(nbf-now)+" ثانية من الآن.","The token is not valid for another "+(nbf-now)+" seconds.",
+    "تحقق من nbf على الخادم وتأكد من تزامن ساعات المُصدِر.","Validate nbf on the server and check issuer clock sync.");
+    if(validity==="valid")validity="not-yet";}
+  if(iat!==null&&iat>now+60)add("medium",10,"iat-future","iat في المستقبل","iat in the future",
+    "صُدر التوكن ظاهرياً بعد "+(iat-now)+" ثانية من الآن — ساعة مُصدِر منحرفة أو توكن مصنوع.","Issued apparently "+(iat-now)+" seconds in the future — a skewed issuer clock or a crafted token.",
+    "ارفض iat المستقبلي بما يتجاوز هامش ساعة صغير.","Reject future iat beyond a small clock skew.");
+  if(payload.iat===undefined)add("low",3,"iat-missing","iat مفقود","Missing iat",
+    "بدون وقت إصدار لا تستطيع قياس عمر التوكن أو إلغاء ما صدر قبل حادثة.","Without issued-at you cannot measure age or revoke tokens issued before an incident.",
+    "أضف iat دائماً عند الإصدار.","Always add iat at issuance.");
+  if(payload.iss===undefined)add("medium",8,"iss-missing","iss (المُصدِر) مفقود","Missing iss (issuer)",
+    "بدون مُصدِر لا تستطيع التأكد أن التوكن من جهتك الموثوقة.","Without an issuer you cannot confirm the token came from your trusted party.",
+    "ضع iss ثابتاً وتحقق منه حرفياً على الخادم.","Set a fixed iss and validate it exactly on the server.");
+  else if(typeof payload.iss!=="string"||!payload.iss.trim())
+    add("medium",8,"iss-type","iss غير نصي أو فارغ","iss is non-string or empty",
+      "مُصدِر ليس نصاً غير فارغ لا يمكن مطابقته حرفياً مع المُصدِر الموثوق.","An issuer that is not a non-empty string cannot be matched exactly against the trusted issuer.",
+      "اجعل iss نصاً ثابتاً وتحقق منه حرفياً على الخادم.","Make iss a fixed string and validate it exactly on the server.");
+  if(payload.aud===undefined)add("medium",8,"aud-missing","aud (الجمهور) مفقود","Missing aud (audience)",
+    "توكن بلا جمهور قد يُعاد استخدامه على خدمة أخرى لم يُقصد لها.","A token with no audience can be replayed against a different service.",
+    "ضع aud لكل خدمة وتحقق منه على الخادم.","Set aud per service and validate it on the server.");
+  else if(!((typeof payload.aud==="string"&&payload.aud.trim())||
+      (Array.isArray(payload.aud)&&payload.aud.length&&payload.aud.every(x=>typeof x==="string"&&x.trim()))))
+    add("medium",8,"aud-type","aud فارغة أو غير صالحة النوع","aud is empty or wrongly typed",
+      "الجمهور يجب أن يكون نصاً غير فارغ أو مصفوفة نصوص غير فارغة؛ غير ذلك قد يتجاوز فحص الجمهور أو يُفسَّر باختلاف.","Audience must be a non-empty string or an array of non-empty strings; anything else may bypass audience checks or be interpreted inconsistently.",
+      "ضع aud نصاً ثابتاً لكل خدمة وارفض الأنواع الأخرى.","Set aud as a fixed string per service and reject other types.");
+  if(payload.sub===undefined)add("low",3,"sub-missing","sub (الموضوع/المستخدم) مفقود","Missing sub (subject)",
+    "لا معرّف مستخدم واضح داخل التوكن.","No clear user identifier inside the token.",
+    "ضع sub بمعرّف المستخدم الثابت.","Set sub to the stable user id.");
+  else if(!((typeof payload.sub==="string"&&payload.sub.trim())||(typeof payload.sub==="number"&&isFinite(payload.sub))))
+    add("low",3,"sub-type","sub بنوع غير صالح","sub has an invalid type",
+      "الموضوع يجب أن يكون نصاً أو رقماً؛ نوع آخر قد يربك ربط التوكن بالمستخدم.","Subject must be a string or number; another type can confuse binding the token to a user.",
+      "اجعل sub نصاً بمعرّف المستخدم الثابت.","Make sub a string with the stable user id.");
+  if(payload.jti===undefined)add("low",2,"jti-missing","jti مفقود","Missing jti",
+    "بدون معرّف فريد يصعب إلغاء توكن بعينه أو كشف إعادة استخدامه.","Without a unique id it is hard to revoke one token or detect replay.",
+    "أضف jti عشوائياً فريداً لكل توكن.","Add a unique random jti to every token.");
+  else if(typeof payload.jti!=="string"||!payload.jti.trim())
+    add("low",2,"jti-type","jti غير نصي أو فارغ","jti is non-string or empty",
+      "معرّف توكن ليس نصاً غير فارغ يصعب استعماله للإلغاء أو كشف إعادة الاستخدام.","A token id that is not a non-empty string is hard to use for revocation or replay detection.",
+      "اجعل jti نصاً عشوائياً فريداً لكل توكن.","Make jti a unique random string per token.");
+  const sens=collectSensitive(payload,"payload",1,[]).concat(collectSensitive(header,"header",1,[]));
+  if(sens.length)add("high",25,"sensitive","بيانات حساسة مكشوفة: "+sens.join(", "),"Sensitive data exposed: "+sens.join(", "),
+    "payload وترويسة التوكن مقروءان لأي شخص (Base64 فقط، ليس تشفيراً) — هذه الحقول مكشوفة لكل من يرى التوكن.","A JWT payload and header are readable by anyone (Base64, not encryption) — these fields are exposed to whoever sees the token.",
+    "لا تضع أسراراً أو بيانات دفع/هوية في التوكن أبداً؛ أبقها على الخادم.","Never put secrets or payment/identity data in a token; keep them server-side.");
+  const roleStrings=[];
+  const collectStr=v=>{if(typeof v==="string")roleStrings.push(v);
+    else if(Array.isArray(v))v.forEach(collectStr);};
+  ["role","roles","scope","scopes","permission","permissions","groups","authorities"].forEach(k=>collectStr(payload[k]));
+  const adminFlag=[payload.admin,payload.isAdmin,payload.is_admin,payload.superadmin,payload.isSuperAdmin]
+    .some(v=>v===true||(typeof v==="string"&&v.trim().toLowerCase()==="true"));
+  const adminText=roleStrings.some(str=>/(^|[^a-z])(superadmin|administrator|admin)([^a-z]|$)/i.test(str));
+  if(adminFlag||adminText)
+    add("medium",10,"admin-role","صلاحية admin داخل التوكن","Admin privilege inside the token",
+      "صلاحية إدارية محمولة في توكن: تسريبه يعني سيطرة كاملة حتى انتهائه، ولا تُسحب الصلاحية قبل الانتهاء.","Admin privilege carried in a token: a leak means full control until expiry, and privilege cannot be withdrawn sooner.",
+      "قصّر عمر توكنات admin جداً، وافحص الصلاحيات الحساسة على الخادم لحظياً.","Keep admin tokens very short-lived and check sensitive permissions server-side in real time.");
+  const totalDed=F.reduce((a,f)=>a+f.ded,0);
+  const counts={critical:0,high:0,medium:0,low:0,info:0};
+  F.forEach(f=>counts[f.sev]++);
+  const cap=counts.critical>0?54:100;
+  const rawScore=Math.max(0,Math.min(100,100-totalDed));
+  const score=Math.min(rawScore,cap);
+  const order={critical:0,high:1,medium:2,low:3,info:4};
+  F.sort((a,b)=>order[a.sev]-order[b.sev]||b.ded-a.ded);
+  return{findings:F,score,rawScore,cap,totalDed,counts,validity,lifetime,exp,iat,nbf,alg,grade:gradeFor(score)};
+}
+const WEAK_SECRETS=["secret","password","123456","12345678","123456789","1234567890","qwerty","abc123","letmein","admin","admin123","root","test","test123","demo","changeme","default","secretkey","secret123","mysecret","jwtsecret","jwt_secret","your-256-bit-secret","your_secret_key","your-secret-key","supersecret","super-secret","s3cret","p@ssw0rd","passw0rd","password123","1234","12345","123123","111111","000000","iloveyou","monkey","dragon","football","sunshine","master","shadow","superman","trustno1","welcome","welcome123","login","guest","user","abcd1234","qwerty123","1q2w3e4r","zxcvbnm","asdfgh","secret-key","private","privatekey","key","key123","token","token123","auth","authsecret","session","sessionsecret","cookie","cookiesecret","hmac","hs256","signingkey","signing-key","encryptionkey","appsecret","app-secret","api-secret","apisecret","clientsecret","client-secret","sharedsecret","verysecret","topsecret","top-secret","asecret","thesecret","some-secret","randomsecret","jwt","jwt123","jsonwebtoken","node","nodejs","express","laravel","django","flask","rails","spring","secret1","secret12","secret1234","password1","pass123","pass","passwd","pwd","123qwe","qwe123","qweasdzxc","1qaz2wsx","zxcvbn","asdf","qwer","123321","654321","7777777","88888888","qazwsx","starwars","computer","internet","samsung","killer","hockey","george","charlie","thomas","jordan","michael","michelle","jessica","pepper","1111","zxcvbnm123","freedom","whatever","nicole","samantha","summer","winter","spring123","autumn","hello","hello123","world","secretsecret","my-secret-key","mysecretkey","thisisasecret","this-is-a-secret","very-secret-key","super-secret-key","ultra-secret","mega-secret","hardcoded","hardcodedsecret","devsecret","dev-secret","development","production","staging","example","example-secret","sample","sample-secret","placeholder","replace-me","change-me","please-change-me","insert-secret-here","todo","fixme","keyboard","cat","dog","love","god","sex","1234567","12345678910","0987654321","112233","121212","123000","159357","456789","789456","987654321","87654321","7654321","13579","24680","102030","11223344","12344321","111222","000111","abc","abcd","abcdef","aaaaaa","a123456","aa123456","abcd123","secret2023","secret2024","secret2025","password2024","admin2024","company","company-secret","internal","internal-secret"];
+/*CORE-END*/
+const $=id=>document.getElementById(id);
+const T={
+ar:{badge:"🛡️ أمن سيبراني دفاعي — تدقيق حقيقي محلي",title:"استوديو تدقيق JWT وأمان الجلسات",
+subtitle:"الصق توكن JWT الخاص بك فيُفكّ فعلياً في متصفحك، ويُدقَّق بقواعد أمنية حقيقية ودرجة خطورة شفافة بخصومات معلنة، مع تحقق توقيع فعلي بـWebCrypto وفحص سرّ ضعيف محلي وخط زمني حي ومولّد توكن آمن.",
+credit:"المبرمج مرتضى / Programmer Mortada",
+privacy:"🔒 خصوصية صريحة: التوكن والأسرار لا تغادر جهازك أبداً — كل الفك والتدقيق والتحقق وفحص القاموس يجري محلياً في متصفحك، ولا يُحفظ التوكن الكامل أو أي سرّ في أي مكان (سجلّ التدقيقات يحفظ بصمة مختصرة فقط).",
+dashTitle:"لوحة التحكم — مؤشرات محسوبة من توكنك الفعلي",dashHint:"الدرجة تبدأ من 100 وتُخصم منها نقاط معلنة لكل نتيجة أدناه — لا أرقام زينة. حدّث التوكن تتحدث اللوحة والرسوم فوراً.",
+kScore:"درجة الأمان /100",kFindings:"النتائج (حرجة/عالية/متوسطة/منخفضة/معلومة)",kValid:"حالة الصلاحية",kRemain:"العمر المتبقي",
+kAlg:"الخوارزمية",kSig:"حالة التوقيع",kClaims:"عدد المطالبات",kLast:"آخر فحص",
+sevChartLabel:"📊 توزيع النتائج حسب الخطورة",lifeChartLabel:"⏳ عمر التوكن: منقضٍ مقابل متبقٍّ",
+inputTitle:"إدخال التوكن",inputHint:"الصق JWT (مع أو بدون Bearer) أو ارفع ملفاً نصياً فيه التوكن. التوكنات المشفرة JWE (5 أجزاء) تُكشف وتُشرح بصراحة — لا تُفك بدون مفتاح.",
+tokenLabel:"توكن JWT",auditBtn:"🔍 تدقيق الآن",uploadBtn:"📁 رفع ملف نصي",clearBtn:"مسح",
+samplesHint:"عيّنات تُبنى وتُوقَّع فعلياً الآن في متصفحك للتجربة:",sGood:"✅ توكن سليم",sExpired:"⌛ منتهٍ",sNone:"🚨 alg=none",sWeak:"🔓 سرّ ضعيف (secret)",sKid:"💉 kid حقن",
+decodedTitle:"الفك الفعلي — Header وPayload",decodedHint:"فك Base64URL حقيقي وعرض JSON ملوّن. تذكّر: payload مقروء لأي شخص، فهو ليس تشفيراً.",
+findingsTitle:"نتائج التدقيق — خطورة وشرح وإصلاح",findingsHint:"كل نتيجة بخصمها المعلن من الدرجة. رتّبت من الأحرج إلى الأقل.",
+verifyTitle:"التحقق الفعلي من التوقيع + فحص السر الضعيف",
+verifyHint:"HS256/384/512 بسرّ توقيع JWT تدخله (يبقى محلياً ولا يُحفظ)، وRS256/384/512 وES256/384/512 بمفتاح عام JWK تلصقه. التحقق بـWebCrypto فعلياً.",
+secretLabel:"سرّ توقيع JWT (لـHS فقط — محلي، لا يُحفظ)",jwkLabel:"مفتاح عام JWK (لـRS/ES — JSON)",
+verifyBtn:"✔ تحقق من التوقيع",dictBtn:"🔓 فحص قاموس الأسرار الضعيفة",
+dictHint:"يجرّب قاموساً مدمجاً من الأسرار الشائعة المعروفة على توكنك أنت محلياً بـHMAC فعلي — تدقيق دفاعي لتوكنك نفسه فقط، لا هجوم على أنظمة أي أحد. إن طابق سرّ، فتوكنك قابل للتزوير فوراً من أي شخص.",
+timelineTitle:"الخط الزمني للصلاحية — عدّاد حي",timelineHint:"من iat إلى nbf إلى exp مع علامة «الآن» تتحرك كل ثانية.",
+genTitle:"مولّد توكن آمن (HS256)",genHint:"حرّر المطالبات، ولّد سراً قوياً بـcrypto.getRandomValues، ووقّع فعلياً. تحذير: هذا للتجربة والتعلم — الإنتاج الحقيقي يوقّع على خادم بسرّ محفوظ في خزنة أسرار، لا في متصفح المستخدم.",
+genClaimsLabel:"المطالبات (JSON قابل للتحرير)",genSecretLabel:"سرّ التوقيع القوي",
+genSecretBtn:"🎲 توليد سرّ قوي",genTimesBtn:"🕐 تحديث iat/exp للآن",genBtn:"✍ توقيع وتوليد",
+genOutLabel:"التوكن الناتج",copyBtn:"📋 نسخ",genAuditBtn:"🔍 تدقيق الناتج",
+exportTitle:"تصدير التقرير وسجل التدقيقات",exportHint:"تقرير JSON كامل (بدون التوقيع، وقيم الحقول الحساسة محجوبة بـ[REDACTED]، وبدون أي سرّ مكشوف) ونسخ ملخص منقّح. السجل المحلي يحفظ بصمة SHA-256 مختصرة والدرجة فقط — لا التوكن ولا الأسرار.",
+exportBtn:"⬇ تصدير تقرير JSON",copySummaryBtn:"📋 نسخ ملخص",clearHistBtn:"مسح السجل",
+histTitle:"آخر التدقيقات على هذا الجهاز (بصمات فقط):",
+logTitle:"سجل الأحداث",contactLabel:"للتواصل:",sabName:"صابونة AI",sabSend:"إرسال",
+thinking:"صابونة تفكر",unavailable:"عذراً، مساعد صابونة غير متاح الآن. اسألني عن هذا المشروع أو توكنك الحالي وسأجيب محلياً فوراً.",
+noToken:"الصق توكناً أو جرّب عيّنة أولاً — اللوحة تنتظر بياناتك الفعلية.",
+valid:"سارٍ",expired:"منتهٍ",notYet:"لم يبدأ",noExp:"بلا انتهاء",unknown:"—",
+sigUnchecked:"غير مفحوص",sigValid:"صحيح ✔",sigInvalid:"خاطئ ✘",sigNone:"بلا توقيع",sigUnsupported:"غير مدعوم",
+sevCritical:"حرجة",sevHigh:"عالية",sevMedium:"متوسطة",sevLow:"منخفضة",sevInfo:"معلومة",
+fixLabel:"الإصلاح:",dedLabel:"الخصم",
+emptyErr:"لا يوجد توكن. الصق JWT أو اختر عيّنة.",
+partsErr:"هذا ليس JWT صالحاً: عدد الأجزاء ",partsErr2:" والمطلوب 3 أجزاء مفصولة بنقاط (header.payload.signature).",
+jweErr:"هذا توكن مشفر JWE (5 أجزاء): محتواه مشفر فعلياً ولا يمكن فكّه أو تدقيقه بدون مفتاح فك التشفير — وهذا بحد ذاته ممارسة جيدة للبيانات الحساسة. الصق JWT موقّعاً (3 أجزاء) للتدقيق.",
+headerErr:"تعذّر فك Header كـBase64URL/JSON: ",payloadErr:"تعذّر فك Payload كـBase64URL/JSON: ",
+sigErr:"جزء التوقيع ليس Base64URL صالحاً: ",typeErr:"Header أو Payload ليس كائن JSON.",
+audited:"اكتمل التدقيق: الدرجة ",sampleMade:"بُنيت العيّنة ووُقّعت فعلياً الآن، ثم دُقّقت.",
+sampleSecretNote:"سرّ العيّنة وُضع في حقل التحقق لتجربته بنفسك.",
+fileLoaded:"حُمّل التوكن من الملف ودُقّق.",cleared:"مُسح الإدخال والنتائج والأسرار وسجل الأحداث وتاريخ صابونة.",
+verifyNeedToken:"دقّق توكناً أولاً ثم تحقق من توقيعه.",
+verifyNeedSecret:"أدخل سرّ توقيع JWT للتحقق من HS — يبقى على جهازك ولا يُحفظ.",
+verifyNeedJwk:"الصق المفتاح العام بصيغة JWK (JSON) للتحقق من RS/ES.",
+verifyOk:"✔ التوقيع صحيح فعلياً بـWebCrypto — التوكن صادر ممن يملك السر/المفتاح الخاص ولم يُعدَّل.",
+verifyBad:"✘ التوقيع خاطئ — السر/المفتاح لا يطابق، أو عُدّل التوكن بعد التوقيع. لا تثق بمطالباته.",
+verifyUnsupported:"خوارزمية غير مدعومة للتحقق في هذا التطبيق (قيد التطبيق، لا المتصفح): ",
+verifyError:"تعذّر التحقق: ",
+dictOnlyHs:"فحص القاموس يعمل على HS256/384/512 فقط؛ خوارزمية توكنك ",
+dictRunning:"يُجرَّب القاموس محلياً… ",dictCracked:"🚨 وُجد السر في القاموس: «",
+dictCracked2:"» — أي شخص يستطيع تزوير توكناتك فوراً. غيّر السر الآن إلى عشوائي 32 بايت على الأقل وأعد إصدار كل التوكنات.",
+dictSafe:"✔ لم يطابق أي سرّ من القاموس المدمج (",dictSafe2:" سراً شائعاً جُرّب فعلياً). هذا لا يثبت قوة السر ضد قواميس أكبر — السر العشوائي الطويل هو الضمان.",
+genBadJson:"المطالبات ليست JSON صالحاً: ",genNeedSecret:"ولّد أو أدخل سرّ توقيع أولاً.",
+genDone:"وُلّد التوكن ووُقّع فعلياً بـHS256.",copied:"نُسخ إلى الحافظة.",
+exported:"صُدّر تقرير JSON (بدون توقيع وبدون أسرار).",histCleared:"مُسح سجل التدقيقات المحلي.",
+histEmpty:"لا تدقيقات محفوظة بعد على هذا الجهاز.",
+remainExpired:"انتهى منذ ",remainLeft:"متبقٍّ ",noExpText:"بلا exp — لا ينتهي",
+sigInfoNone:"لا توقيع (جزء ثالث فارغ).",sigInfoPre:"التوقيع: ",sigInfoBytes:" بايت Base64URL — التحقق الفعلي في قسم التحقق أدناه.",
+timelineNoExp:"لا exp في هذا التوكن، فلا خط زمني لانتهائه — وهذا بحد ذاته نتيجة عالية الخطورة أعلاه.",
+timelinePre:"iat: ",timelineMid:" · nbf: ",timelineExp:" · exp: ",timelineNone:"غير موجود",
+gradeText:"التقدير ",logInit:"جاهز. الصق توكنك أو جرّب عيّنة — كل شيء محلي على جهازك.",
+sabPlaceholder:"اسأل صابونة عن التوكن أو المشروع…",
+q1:"ما هذا المشروع؟",q2:"كيف أستخدمه؟",q3:"ما درجة توكني؟",q4:"لماذا alg=none خطير؟",q5:"كيف أصلح نتائجي؟",
+chartElapsed:"منقضٍ",chartRemain:"متبقٍّ",chartNoData:"لا بيانات بعد",
+capNote:"سقف الدرجة مطبّق: ",capCritical:"وجود نتيجة حرجة يسقف الدرجة عند 54",capSigInvalid:"توقيع خاطئ يسقف الدرجة عند 34",
+dedOverNote:"مجموع الخصومات يتجاوز 100 نقطة، فالدرجة عند الصفر/السقف المعلن.",
+uncheckedSigNote:"⚠ لم يُتحقق من التوقيع بعد — الدرجة لا تشمل نتيجة التحقق.",
+uncheckedDictNote:"⚠ لم يُفحص قاموس الأسرار الضعيفة بعد (HS).",
+temporalOnly:" (زمنياً فقط)",invalidState:"نوع غير صالح",outOfRange:"خارج نطاق التاريخ",
+timelineStartUnknown:"بداية العمر غير معروفة (لا iat) — لا تُعرض نسبة منقضٍ مختلقة.",
+copyFailed:"تعذّر النسخ إلى الحافظة.",genNoOutput:"لا توكن مولّد بعد — اضغط «توقيع وتوليد» أولاً.",
+genClaimsObject:"المطالبات يجب أن تكون كائن JSON (لا مصفوفة ولا رقم ولا نص).",
+genWeakSecretWarn:"⚠ تحذير: سرّ التوقيع قصير أو من قاموس الأسرار الشائعة — التوكن الناتج قابل للتزوير. ولّد سراً قوياً.",
+exportNoToken:"لا توكن مدقّق بعد — الصق توكناً أو جرّب عيّنة أولاً.",
+fileTooBig:"الملف أكبر من حد 256KB — الصق التوكن مباشرة بدلاً من ذلك.",
+fileReadErr:"تعذّرت قراءة الملف: ",b64StdErr:"أحد الأجزاء يستخدم Base64 القياسي (+ أو / أو =) لا Base64URL — هذا ليس JWT قياسياً فرفضناه بصراحة بدل تخمينه.",
+sabCloseLabel:"إغلاق صابونة AI",sabInputLabel:"اسأل صابونة AI",
+verifyUnsupportedNote:"ملاحظة صريحة: خوارزميات PS256/384/512 وEdDSA غير مدعومة للتحقق في هذا التطبيق (قيد التطبيق نفسه، لا المتصفح) — تدقيقها الأمني أعلاه يعمل كاملاً، والتحقق الفعلي متاح لـHS وRS وES.",
+dictAlready:"فحص القاموس أُجري سابقاً على هذا التوكن ووجد السر — لن يُخصم مرتين. غيّر السر وأعد الإصدار.",
+sampleFailed:"تعذّر بناء العيّنة: ",genFailed:"تعذّر توليد التوكن: ",
+summaryTitle:"ملخص تدقيق JWT — المبرمج مرتضى"},
+en:{badge:"🛡️ Defensive cybersecurity — real local audit",title:"JWT Security & Session Audit Studio",
+subtitle:"Paste your own JWT and it is really decoded in your browser, audited with real security rules and a transparent severity score with declared deductions, with real WebCrypto signature verification, a local weak-secret check, a live timeline, and a secure token generator.",
+credit:"Programmer Mortada / المبرمج مرتضى",
+privacy:"🔒 Explicit privacy: your token and secrets never leave your device — all decoding, auditing, verification and dictionary testing run locally in your browser, and neither the full token nor any secret is stored anywhere (the audit history keeps only a short fingerprint).",
+dashTitle:"Dashboard — indicators computed from your actual token",dashHint:"The score starts at 100 and loses declared points per finding below — no decorative numbers. Change the token and the dashboard and charts update instantly.",
+kScore:"Security score /100",kFindings:"Findings (crit/high/med/low/info)",kValid:"Validity state",kRemain:"Remaining lifetime",
+kAlg:"Algorithm",kSig:"Signature status",kClaims:"Claims count",kLast:"Last check",
+sevChartLabel:"📊 Findings by severity",lifeChartLabel:"⏳ Token lifetime: elapsed vs remaining",
+inputTitle:"Token input",inputHint:"Paste a JWT (with or without Bearer) or upload a text file containing it. Encrypted JWE tokens (5 parts) are detected and honestly explained — they cannot be decoded without a key.",
+tokenLabel:"JWT token",auditBtn:"🔍 Audit now",uploadBtn:"📁 Upload text file",clearBtn:"Clear",
+samplesHint:"Samples really built and signed now in your browser:",sGood:"✅ Healthy token",sExpired:"⌛ Expired",sNone:"🚨 alg=none",sWeak:"🔓 Weak secret (secret)",sKid:"💉 kid injection",
+decodedTitle:"Real decoding — Header & Payload",decodedHint:"Real Base64URL decoding with syntax-coloured JSON. Remember: the payload is readable by anyone; it is not encryption.",
+findingsTitle:"Audit findings — severity, explanation, fix",findingsHint:"Every finding shows its declared deduction from the score, sorted most critical first.",
+verifyTitle:"Real signature verification + weak-secret check",
+verifyHint:"HS256/384/512 with a JWT signing secret you enter (stays local, never stored), and RS256/384/512 and ES256/384/512 with a public JWK you paste. Verification is real WebCrypto.",
+secretLabel:"JWT signing secret (HS only — local, never stored)",jwkLabel:"Public JWK (RS/ES — JSON)",
+verifyBtn:"✔ Verify signature",dictBtn:"🔓 Test weak-secret dictionary",
+dictHint:"Tests a built-in dictionary of known common secrets against your own token locally with real HMAC — a defensive audit of your own token only, never an attack on anyone's systems. If a secret matches, your token is instantly forgeable by anyone.",
+timelineTitle:"Validity timeline — live countdown",timelineHint:"From iat to nbf to exp, with a moving “now” marker every second.",
+genTitle:"Secure token generator (HS256)",genHint:"Edit the claims, generate a strong secret with crypto.getRandomValues, and really sign. Warning: this is for learning/testing — production signing belongs on a server with the secret in a secret vault, never in the user's browser.",
+genClaimsLabel:"Claims (editable JSON)",genSecretLabel:"Strong signing secret",
+genSecretBtn:"🎲 Generate strong secret",genTimesBtn:"🕐 Refresh iat/exp to now",genBtn:"✍ Sign & generate",
+genOutLabel:"Generated token",copyBtn:"📋 Copy",genAuditBtn:"🔍 Audit the result",
+exportTitle:"Report export & audit history",exportHint:"Full JSON report (no signature, sensitive field values redacted as [REDACTED], no exposed secret) plus a sanitized copyable summary. Local history stores only a short SHA-256 fingerprint and the score — never the token or secrets.",
+exportBtn:"⬇ Export JSON report",copySummaryBtn:"📋 Copy summary",clearHistBtn:"Clear history",
+histTitle:"Recent audits on this device (fingerprints only):",
+logTitle:"Event log",contactLabel:"Contact:",sabName:"Sabouna AI",sabSend:"Send",
+thinking:"Sabouna is thinking",unavailable:"Sorry, the Sabouna assistant is unavailable right now. Ask me about this project or your current token and I will answer locally at once.",
+noToken:"Paste a token or try a sample first — the dashboard is waiting for your real data.",
+valid:"Valid",expired:"Expired",notYet:"Not yet",noExp:"No expiry",unknown:"—",
+sigUnchecked:"Not checked",sigValid:"Valid ✔",sigInvalid:"Invalid ✘",sigNone:"Unsigned",sigUnsupported:"Unsupported",
+sevCritical:"Critical",sevHigh:"High",sevMedium:"Medium",sevLow:"Low",sevInfo:"Info",
+fixLabel:"Fix:",dedLabel:"Deduction",
+emptyErr:"No token. Paste a JWT or pick a sample.",
+partsErr:"This is not a valid JWT: it has ",partsErr2:" parts, but 3 dot-separated parts are required (header.payload.signature).",
+jweErr:"This is an encrypted JWE token (5 parts): its content is genuinely encrypted and cannot be decoded or audited without the decryption key — itself good practice for sensitive data. Paste a signed JWT (3 parts) to audit.",
+headerErr:"Could not decode Header as Base64URL/JSON: ",payloadErr:"Could not decode Payload as Base64URL/JSON: ",
+sigErr:"Signature part is not valid Base64URL: ",typeErr:"Header or Payload is not a JSON object.",
+audited:"Audit complete: score ",sampleMade:"Sample really built and signed now, then audited.",
+sampleSecretNote:"The sample secret was placed in the verification field so you can test it yourself.",
+fileLoaded:"Token loaded from file and audited.",cleared:"Input, results, secrets, event log and Sabouna history cleared.",
+verifyNeedToken:"Audit a token first, then verify its signature.",
+verifyNeedSecret:"Enter the JWT signing secret to verify HS — it stays on your device and is never stored.",
+verifyNeedJwk:"Paste the public key as JWK (JSON) to verify RS/ES.",
+verifyOk:"✔ Signature is genuinely valid via WebCrypto — issued by whoever holds the secret/private key and unmodified.",
+verifyBad:"✘ Signature is invalid — the secret/key does not match, or the token was modified after signing. Do not trust its claims.",
+verifyUnsupported:"Algorithm not supported for verification in this app (an app limitation, not the browser): ",
+verifyError:"Verification failed: ",
+dictOnlyHs:"The dictionary test works on HS256/384/512 only; your token uses ",
+dictRunning:"Testing dictionary locally… ",dictCracked:"🚨 Secret found in dictionary: “",
+dictCracked2:"” — anyone can forge your tokens instantly. Rotate to a random secret of at least 32 bytes now and reissue every token.",
+dictSafe:"✔ No built-in dictionary secret matched (",dictSafe2:" common secrets really tested). This does not prove strength against bigger dictionaries — a long random secret is the guarantee.",
+genBadJson:"Claims are not valid JSON: ",genNeedSecret:"Generate or enter a signing secret first.",
+genDone:"Token generated and really signed with HS256.",copied:"Copied to clipboard.",
+exported:"JSON report exported (no signature, no secrets).",histCleared:"Local audit history cleared.",
+histEmpty:"No saved audits on this device yet.",
+remainExpired:"Expired ",remainLeft:"Remaining ",noExpText:"No exp — never expires",
+sigInfoNone:"No signature (empty third part).",sigInfoPre:"Signature: ",sigInfoBytes:" bytes of Base64URL — real verification is in the section below.",
+timelineNoExp:"No exp in this token, so there is no expiry timeline — itself a high-severity finding above.",
+timelinePre:"iat: ",timelineMid:" · nbf: ",timelineExp:" · exp: ",timelineNone:"absent",
+gradeText:"Grade ",logInit:"Ready. Paste your token or try a sample — everything is local on your device.",
+sabPlaceholder:"Ask Sabouna about the token or the project…",
+q1:"What is this project?",q2:"How do I use it?",q3:"What is my token score?",q4:"Why is alg=none dangerous?",q5:"How do I fix my findings?",
+chartElapsed:"Elapsed",chartRemain:"Remaining",chartNoData:"No data yet",
+capNote:"Score cap applied: ",capCritical:"a critical finding caps the score at 54",capSigInvalid:"an invalid signature caps the score at 34",
+dedOverNote:"Total deductions exceed 100 points, so the score sits at zero/the declared cap.",
+uncheckedSigNote:"⚠ Signature not verified yet — the score does not include a verification result.",
+uncheckedDictNote:"⚠ Weak-secret dictionary not tested yet (HS).",
+temporalOnly:" (time only)",invalidState:"Invalid type",outOfRange:"out of date range",
+timelineStartUnknown:"Lifetime start unknown (no iat) — no invented elapsed share is shown.",
+copyFailed:"Could not copy to clipboard.",genNoOutput:"No generated token yet — press Sign & generate first.",
+genClaimsObject:"Claims must be a JSON object (not an array, number, or string).",
+genWeakSecretWarn:"⚠ Warning: the signing secret is short or in the common-secret dictionary — the resulting token is forgeable. Generate a strong secret.",
+exportNoToken:"No token audited yet — paste a token or try a sample first.",
+fileTooBig:"File exceeds the 256KB limit — paste the token directly instead.",
+fileReadErr:"Could not read the file: ",b64StdErr:"One part uses standard Base64 (+, /, or =) instead of Base64URL — that is not a standard JWT, so it is honestly rejected instead of guessed.",
+sabCloseLabel:"Close Sabouna AI",sabInputLabel:"Ask Sabouna AI",
+verifyUnsupportedNote:"Honest note: PS256/384/512 and EdDSA are not supported for verification in this app (a limitation of this app, not the browser) — their security audit above works fully, and real verification is available for HS, RS, and ES.",
+dictAlready:"The dictionary test already ran on this token and found the secret — it will not be deducted twice. Rotate the secret and reissue.",
+sampleFailed:"Could not build the sample: ",genFailed:"Could not generate the token: ",
+summaryTitle:"JWT audit summary — Programmer Mortada"}};
+let lang="ar",R=null,sigState="unchecked",crackedSecret=null,lastCheck=null,dictChecked=false,sabBusy=false,debounceTimer=null,prevTickSec=null;
+const t=k=>T[lang][k]||k;
+function log(msg){const b=$("logBox");const time=new Date().toLocaleTimeString(lang==="ar"?"ar-EG":"en-GB");
+  b.textContent+="["+time+"] "+msg+"\n";
+  const lines=b.textContent.split("\n");if(lines.length>121)b.textContent=lines.slice(-121).join("\n");
+  b.scrollTop=b.scrollHeight;}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function fmtDur(sec){sec=Math.max(0,Math.round(sec));const d=Math.floor(sec/86400),h=Math.floor(sec%86400/3600),m=Math.floor(sec%3600/60),s=sec%60;
+  if(lang==="ar")return(d?d+"ي ":"")+(h?h+"س ":"")+(m?m+"د ":"")+s+"ث";
+  return(d?d+"d ":"")+(h?h+"h ":"")+(m?m+"m ":"")+s+"s";}
+function colorJson(obj){
+  const raw=JSON.stringify(obj,null,2);
+  return esc(raw).replace(/(&quot;(?:\\.|[^&])*?&quot;)(\s*:)?/g,(m,str,colon)=>{
+    if(colon)return '<span class="k">'+str+'</span>'+colon;
+    return '<span class="s">'+str+'</span>';
+  }).replace(/\b(-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)\b/g,'<span class="n">$1</span>')
+    .replace(/\b(true|false)\b/g,'<span class="b">$1</span>')
+    .replace(/\bnull\b/g,'<span class="z">null</span>');
+}
+function sevLabel(sev){return t("sev"+sev[0].toUpperCase()+sev.slice(1));}
+function validityLabel(v){return v==="valid"?t("valid"):v==="expired"?t("expired"):v==="not-yet"?t("notYet"):v==="no-exp"?t("noExp"):v==="invalid"?t("invalidState"):t("unknown");}
+function validityDisplay(){if(!R)return validityLabel("unknown");
+  const a=R.audit;return validityLabel(a.validity)+((a.validity==="valid"&&a.counts.critical>0)?t("temporalOnly"):"");}
+function fmtDateSec(v){if(v===null||v===undefined)return t("timelineNone");
+  if(!isFinite(v)||Math.abs(v)>8.64e12)return v+" ("+t("outOfRange")+")";
+  const d=new Date(v*1000);return isNaN(d.getTime())?v+" ("+t("outOfRange")+")":d.toLocaleString(lang==="ar"?"ar-EG":"en-GB");}
+function recount(){if(!R)return;const c={critical:0,high:0,medium:0,low:0,info:0};
+  R.audit.findings.forEach(f=>c[f.sev]++);R.audit.counts=c;}
+function recalcScore(){if(!R)return;const a=R.audit;recount();
+  a.totalDed=a.findings.reduce((x,f)=>x+f.ded,0);
+  a.rawScore=Math.max(0,Math.min(100,100-a.totalDed));
+  a.cap=a.counts.critical>0?54:100;
+  if(sigState==="invalid")a.cap=Math.min(a.cap,34);
+  a.score=Math.min(a.rawScore,a.cap);a.grade=gradeFor(a.score);}
+function syncSigFinding(){if(!R)return;
+  R.audit.findings=R.audit.findings.filter(f=>f.id!=="sig-invalid");
+  if(sigState==="invalid")R.audit.findings.unshift({sev:"critical",ded:0,id:"sig-invalid",
+    titleAr:"التحقق الفعلي: التوقيع خاطئ",titleEn:"Real verification: signature is invalid",
+    descAr:"فشل تحقق WebCrypto فعلياً — السر/المفتاح لا يطابق أو عُدّل التوكن. الدرجة مسقوفة عند 34 ولا تُعرض حالة آمنة.",
+    descEn:"WebCrypto verification genuinely failed — wrong secret/key or a modified token. The score is capped at 34 and no safe state is shown.",
+    fixAr:"لا تثق بأي مطالبة في هذا التوكن؛ ارفضه على الخادم وتحقق بالمفتاح الصحيح.",
+    fixEn:"Trust no claim in this token; reject it server-side and verify with the correct key."});
+  recalcScore();}
+function redactObj(v){
+  if(Array.isArray(v))return v.map(x=>redactObj(x));
+  if(v&&typeof v==="object"){const o={};Object.keys(v).forEach(k=>{
+    o[k]=(isSensitiveKey(k)||k==="jwk"||k==="x5c")?"[REDACTED]":redactObj(v[k]);});return o;}
+  return v;}
+function sigLabel(){return sigState==="valid"?t("sigValid"):sigState==="invalid"?t("sigInvalid"):sigState==="none"?t("sigNone"):sigState==="unsupported"?t("sigUnsupported"):t("sigUnchecked");}
+function renderFindings(){
+  const box=$("findingsList");
+  if(!R){box.innerHTML='<p class="hint">'+esc(t("noToken"))+"</p>";return;}
+  box.innerHTML=R.audit.findings.map(f=>
+    '<div class="finding '+f.sev+'"><span class="pill '+f.sev+'">'+esc(sevLabel(f.sev))+"</span>"+
+    (f.ded?'<span class="ded">−'+f.ded+"</span> ":"")+
+    '<b class="ttl">'+esc(lang==="ar"?f.titleAr:f.titleEn)+"</b>"+
+    '<div class="desc">'+esc(lang==="ar"?f.descAr:f.descEn)+"</div>"+
+    '<div class="fix"><b>'+esc(t("fixLabel"))+"</b> "+esc(lang==="ar"?f.fixAr:f.fixEn)+"</div></div>").join("");
+}
+function drawBars(canvas,labels,values,colors){
+  const gen=(canvas._gen=(canvas._gen||0)+1);
+  const ctx=canvas.getContext("2d"),W=canvas.width,H=canvas.height;
+  const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const max=Math.max(1,...values),start=performance.now(),dur=reduced?0:650;
+  function frame(now){
+    if(canvas._gen!==gen)return;
+    const p=dur?Math.min(1,(now-start)/dur):1,ease=1-Math.pow(1-p,3);
+    ctx.clearRect(0,0,W,H);ctx.font="700 15px system-ui";ctx.textAlign="center";
+    const bw=Math.min(86,(W-60)/labels.length-18),gap=(W-40)/labels.length;
+    labels.forEach((lb,i)=>{
+      const bh=(H-84)*(values[i]/max)*ease,x=20+gap*i+(gap-bw)/2,y=H-46-bh;
+      ctx.fillStyle=colors[i];ctx.beginPath();
+      if(ctx.roundRect)ctx.roundRect(x,y,bw,Math.max(3,bh),8);else ctx.rect(x,y,bw,Math.max(3,bh));
+      ctx.fill();
+      ctx.fillStyle="#fff";ctx.fillText(String(values[i]),x+bw/2,y-9);
+      ctx.fillStyle="#a7b2d8";ctx.font="600 13px system-ui";ctx.fillText(lb,x+bw/2,H-20);ctx.font="700 15px system-ui";
+    });
+    if(p<1)requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+function drawCharts(){
+  if(!R){drawBars($("sevChart"),[t("chartNoData")],[0],["#7c8cff"]);
+    drawBars($("lifeChart"),[t("chartNoData")],[0],["#7c8cff"]);return;}
+  const c=R.audit.counts;
+  drawBars($("sevChart"),[t("sevCritical"),t("sevHigh"),t("sevMedium"),t("sevLow"),t("sevInfo")],
+    [c.critical,c.high,c.medium,c.low,c.info],["#ff2d55","#ff5d73","#ffb648","#7c8cff","#38e1c6"]);
+  const now=Math.floor(Date.now()/1000),a=R.audit;
+  if(a.iat!==null&&a.exp!==null){
+    const elapsed=Math.max(0,Math.min(now,a.exp)-a.iat),remain=Math.max(0,a.exp-now);
+    drawBars($("lifeChart"),[t("chartElapsed")+" ("+fmtDur(elapsed)+")",t("chartRemain")+" ("+fmtDur(remain)+")"],
+      [Math.round(elapsed/60),Math.round(remain/60)],["#7c8cff","#3ee08a"]);
+  }else if(a.exp!==null){
+    drawBars($("lifeChart"),[t("chartRemain")+" ("+fmtDur(Math.max(0,a.exp-now))+")"],
+      [Math.round(Math.max(0,a.exp-now)/60)],["#3ee08a"]);
+  }else drawBars($("lifeChart"),[t("chartNoData")],[0],["#ffb648"]);
+}
+function renderDashboard(pulse){
+  if(!R){
+    ["kScore","kFindings","kValid","kRemain","kAlg","kSig","kClaims","kLast"].forEach(id=>$(id).textContent="—");
+    $("dashStatus").className="status";$("dashStatus").textContent=t("noToken");
+    drawCharts();return;
+  }
+  const a=R.audit,now=Math.floor(Date.now()/1000);
+  $("kScore").textContent=a.score+" ("+a.grade+")";
+  $("kFindings").textContent=a.counts.critical+"/"+a.counts.high+"/"+a.counts.medium+"/"+a.counts.low+"/"+a.counts.info;
+  $("kValid").textContent=validityDisplay();
+  $("kRemain").textContent=a.exp===null?t("noExp"):Math.abs(a.exp)>8.64e12?t("outOfRange"):a.exp>now?fmtDur(a.exp-now):"−"+fmtDur(now-a.exp);
+  $("kAlg").textContent=a.alg||"—";
+  $("kSig").textContent=sigLabel();
+  $("kClaims").textContent=Object.keys(R.parsed.payload).length;
+  $("kLast").textContent=lastCheck?lastCheck.toLocaleTimeString(lang==="ar"?"ar-EG":"en-GB"):"—";
+  $("kScoreBox").className="kpi "+(a.score>=75?"hot":a.score>=45?"warm":"bad");
+  $("kValidBox").className="kpi "+(a.validity==="valid"&&a.counts.critical===0?"hot":a.validity==="expired"||a.validity==="invalid"?"bad":"warm");
+  $("kSigBox").className="kpi "+(sigState==="valid"?"hot":sigState==="invalid"||sigState==="none"?"bad":"warm");
+  const st=$("dashStatus");
+  st.className="status "+(a.score>=75&&a.counts.critical===0&&sigState!=="invalid"?"safe":a.score>=45?"unsafe":"dead");
+  let notes="";
+  if(a.cap<100)notes+=" "+t("capNote")+(sigState==="invalid"?t("capSigInvalid"):t("capCritical"))+".";
+  if(a.totalDed>100)notes+=" "+t("dedOverNote");
+  if(sigState==="unchecked")notes+=" "+t("uncheckedSigNote");
+  if(/^HS(256|384|512)$/.test(a.alg)&&!dictChecked)notes+=" "+t("uncheckedDictNote");
+  st.textContent=(lang==="ar"
+    ?"الدرجة "+a.score+"/100 ("+t("gradeText")+a.grade+") — خصومات معلنة مجموعها "+a.totalDed+" نقطة من "+a.findings.length+" نتيجة (تشمل المعلومات). الصلاحية: "+validityDisplay()+" · الخوارزمية: "+(a.alg||"—")+" · التوقيع: "+sigLabel()+(crackedSecret?" · 🚨 السر موجود في القاموس!":"")
+    :"Score "+a.score+"/100 ("+t("gradeText")+a.grade+") — declared deductions totalling "+a.totalDed+" points from "+a.findings.length+" findings (including info). Validity: "+validityDisplay()+" · Algorithm: "+(a.alg||"—")+" · Signature: "+sigLabel()+(crackedSecret?" · 🚨 Secret is in the dictionary!":""))+notes;
+  if(pulse){const b=$("kScoreBox");b.classList.remove("pulse");void b.offsetWidth;b.classList.add("pulse");}
+  drawCharts();
+}
+function renderDecoded(){
+  if(!R){$("headerJson").textContent="—";$("payloadJson").textContent="—";$("sigInfo").textContent=t("noToken");$("segView").innerHTML="";return;}
+  $("headerJson").innerHTML=colorJson(R.parsed.header);
+  $("payloadJson").innerHTML=colorJson(R.parsed.payload);
+  $("sigInfo").textContent=R.parsed.sigBytes===0?t("sigInfoNone"):t("sigInfoPre")+R.parsed.sigBytes+t("sigInfoBytes");
+  const p=R.parsed.parts,short=s=>s.length>42?s.slice(0,42)+"…":s;
+  $("segView").innerHTML='<span class="h">header · '+esc(short(p[0]))+'</span><span class="p">payload · '+esc(short(p[1]))+'</span><span class="s">signature · '+esc(short(p[2]||"∅"))+"</span>";
+}
+function renderTimeline(){
+  const tl=$("timeline"),cd=$("countdown"),info=$("timelineInfo");
+  if(!R){tl.innerHTML="";cd.textContent="—";info.textContent=t("noToken");return;}
+  const a=R.audit,now=Math.floor(Date.now()/1000);
+  info.textContent=t("timelinePre")+fmtDateSec(a.iat)+t("timelineMid")+fmtDateSec(a.nbf)+t("timelineExp")+fmtDateSec(a.exp);
+  if(a.exp===null){tl.innerHTML="";cd.textContent=a.validity==="invalid"?t("invalidState"):t("noExpText");
+    if(a.validity!=="invalid")info.textContent+=" — "+t("timelineNoExp");return;}
+  cd.textContent=Math.abs(a.exp)>8.64e12?t("outOfRange"):a.exp>now?t("remainLeft")+fmtDur(a.exp-now):t("remainExpired")+fmtDur(now-a.exp);
+  const hasIat=a.iat!==null;
+  if(!hasIat)info.textContent+=" — "+t("timelineStartUnknown");
+  const start=hasIat?a.iat:Math.min(now,a.nbf!==null?a.nbf:now);
+  const end=Math.max(a.exp,now,start+60),span=end-start;
+  const pct=v=>Math.max(0,Math.min(100,(v-start)/span*100));
+  let html=hasIat?'<div class="elapsed" style="inset-inline-start:0;width:'+pct(Math.min(now,a.exp))+'%"></div>':"";
+  const mark=(v,label,cls)=>{if(v===null)return"";const pc=pct(v);
+    const edge=pc<=4?' class="edgeStart"':pc>=96?' class="edgeEnd"':"";
+    return '<div class="mark '+(cls||"")+'" style="inset-inline-start:'+pc+'%"><i'+edge+">"+label+"</i></div>";};
+  html+=mark(a.iat,"iat")+mark(a.nbf,"nbf")+mark(a.exp,"exp")+mark(now,lang==="ar"?"الآن":"now","nowm");
+  tl.innerHTML=html;
+}
+function renderHistory(){
+  let hist=[];try{hist=JSON.parse(localStorage.getItem("jwt-audit-history")||"[]");}catch(e){}
+  if(!Array.isArray(hist))hist=[];
+  $("histList").innerHTML=hist.length?hist.map(h=>
+    "<div>🔑 <b dir=\"ltr\">"+esc(h&&h.fp||"—")+"</b> · "+esc(h&&h.alg||"—")+" · "+(lang==="ar"?"الدرجة ":"Score ")+esc(h&&h.score)+
+    " · "+esc(validityLabel(h&&h.validity))+" · "+esc(h&&h.time?new Date(h.time).toLocaleString(lang==="ar"?"ar-EG":"en-GB"):"—")+"</div>").join("")
+    :"<div>"+esc(t("histEmpty"))+"</div>";
+}
+async function fingerprint(token){
+  try{const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(token));
+    return Array.from(new Uint8Array(d)).slice(0,6).map(b=>b.toString(16).padStart(2,"0")).join("");
+  }catch(e){return "unavailable";}
+}
+async function saveHistory(){
+  if(!R)return;
+  const snap={token:R.parsed.token,alg:R.audit.alg,score:R.audit.score,validity:R.audit.validity};
+  const fp=await fingerprint(snap.token);
+  let hist=[];try{hist=JSON.parse(localStorage.getItem("jwt-audit-history")||"[]");}catch(e){}
+  if(!Array.isArray(hist))hist=[];
+  hist=hist.filter(h=>!h||h.fp!==fp);
+  hist.unshift({fp,alg:snap.alg,score:snap.score,validity:snap.validity,time:Date.now()});
+  hist=hist.slice(0,10);
+  try{localStorage.setItem("jwt-audit-history",JSON.stringify(hist));}catch(e){}
+  renderHistory();
+}
+function showErr(id,msg){const e=$(id);e.textContent=msg;e.classList.add("show");}
+function hideBox(id){$(id).classList.remove("show");}
+function weakSecretFinding(){return{sev:"critical",ded:60,id:"weak-secret",
+  titleAr:"السر موجود في قاموس الأسرار الشائعة",titleEn:"Secret found in common-secret dictionary",
+  descAr:"طابق HMAC فعلياً أحد الأسرار الشائعة المعروفة — أي شخص يستطيع تزوير توكنات بأي مطالبات فوراً. (قيمة السر تظهر محلياً في قسم التحقق فقط، لا في التصدير أو الملخص.)",
+  descEn:"Real HMAC matched a known common secret — anyone can forge tokens with any claims instantly. (The secret value is shown locally in the verification section only, never in export or summary.)",
+  fixAr:"دوّر السر فوراً إلى عشوائي 32 بايت على الأقل، وأعد إصدار كل التوكنات، وأبطل القديمة.",
+  fixEn:"Rotate immediately to a random secret of at least 32 bytes, reissue all tokens, and invalidate the old ones."};}
+function runAudit(fromSample,preserve){
+  hideBox("inputErr");
+  const parsed=parseJwt($("tokenInput").value);
+  if(!parsed.ok){
+    R=null;sigState="unchecked";crackedSecret=null;dictChecked=false;
+    const msg=parsed.error==="empty"?t("emptyErr"):parsed.error==="jwe"?t("jweErr")
+      :parsed.error==="b64std"?t("b64StdErr")
+      :parsed.error==="parts"?t("partsErr")+parsed.count+t("partsErr2")
+      :parsed.error==="header"?t("headerErr")+parsed.detail
+      :parsed.error==="payload"?t("payloadErr")+parsed.detail
+      :parsed.error==="signature"?t("sigErr")+parsed.detail:t("typeErr");
+    showErr("inputErr",msg);log(msg);
+    renderDashboard();renderDecoded();renderFindings();renderTimeline();
+    return false;
+  }
+  const audit=auditJwt(parsed.header,parsed.payload,parsed.sigBytes);
+  R={parsed,audit};
+  if(preserve){
+    sigState=preserve.sigState;crackedSecret=preserve.crackedSecret;dictChecked=preserve.dictChecked;
+    if(crackedSecret&&!R.audit.findings.some(f=>f.id==="weak-secret"))
+      R.audit.findings.unshift(weakSecretFinding());
+    syncSigFinding();
+  }else{
+    sigState=parsed.sigBytes===0?"none":"unchecked";crackedSecret=null;dictChecked=false;
+    recalcScore();
+  }
+  lastCheck=new Date();prevTickSec=Math.floor(Date.now()/1000);
+  renderDashboard(true);renderDecoded();renderFindings();renderTimeline();
+  log(t("audited")+R.audit.score+"/100 ("+R.audit.grade+") · alg="+(R.audit.alg||"—")+" · "+validityDisplay());
+  if(fromSample)log(t("sampleMade"));
+  saveHistory();
+  return true;
+}
+function clearResults(){
+  R=null;sigState="unchecked";crackedSecret=null;dictChecked=false;prevTickSec=null;
+  hideBox("inputErr");renderDashboard();renderDecoded();renderFindings();renderTimeline();
+}
+const HS_HASH={HS256:"SHA-256",HS384:"SHA-384",HS512:"SHA-512"};
+const RS_HASH={RS256:"SHA-256",RS384:"SHA-384",RS512:"SHA-512"};
+const ES_CURVE={ES256:["P-256","SHA-256"],ES384:["P-384","SHA-384"],ES512:["P-521","SHA-512"]};
+async function hmacSign(alg,secret,signingInput){
+  const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(secret),
+    {name:"HMAC",hash:HS_HASH[alg]},false,["sign"]);
+  const sig=await crypto.subtle.sign("HMAC",key,new TextEncoder().encode(signingInput));
+  return new Uint8Array(sig);
+}
+async function verifySignature(){
+  hideBox("verifyOk");hideBox("verifyErr");
+  if(!R){showErr("verifyErr",t("verifyNeedToken"));return;}
+  const alg=R.audit.alg,sigBytes=b64urlToBytes(R.parsed.signature||"");
+  const data=new TextEncoder().encode(R.parsed.signingInput);
+  try{
+    let ok=null;
+    if(HS_HASH[alg]){
+      const secret=$("secretInput").value;
+      if(!secret){showErr("verifyErr",t("verifyNeedSecret"));return;}
+      const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(secret),
+        {name:"HMAC",hash:HS_HASH[alg]},false,["verify"]);
+      ok=await crypto.subtle.verify("HMAC",key,sigBytes,data);
+    }else if(RS_HASH[alg]||ES_CURVE[alg]){
+      const jwkText=$("jwkInput").value.trim();
+      if(!jwkText){showErr("verifyErr",t("verifyNeedJwk"));return;}
+      const jwk=JSON.parse(jwkText);
+      if(RS_HASH[alg]){
+        const key=await crypto.subtle.importKey("jwk",jwk,
+          {name:"RSASSA-PKCS1-v1_5",hash:RS_HASH[alg]},false,["verify"]);
+        ok=await crypto.subtle.verify("RSASSA-PKCS1-v1_5",key,sigBytes,data);
+      }else{
+        const key=await crypto.subtle.importKey("jwk",jwk,
+          {name:"ECDSA",namedCurve:ES_CURVE[alg][0]},false,["verify"]);
+        ok=await crypto.subtle.verify({name:"ECDSA",hash:ES_CURVE[alg][1]},key,sigBytes,data);
+      }
+    }else{
+      sigState="unsupported";syncSigFinding();renderDashboard();renderFindings();
+      showErr("verifyErr",t("verifyUnsupported")+(alg||"—"));log(t("verifyUnsupported")+(alg||"—"));return;
+    }
+    sigState=ok?"valid":"invalid";syncSigFinding();renderDashboard(true);renderFindings();saveHistory();
+    if(ok){const b=$("verifyOk");b.textContent=t("verifyOk");b.classList.add("show");log(t("verifyOk"));}
+    else{showErr("verifyErr",t("verifyBad"));log(t("verifyBad"));}
+  }catch(e){
+    showErr("verifyErr",t("verifyError")+(e&&e.message||e));log(t("verifyError")+(e&&e.message||e));
+  }
+}
+async function dictionaryTest(){
+  hideBox("verifyOk");hideBox("verifyErr");
+  if(!R){showErr("verifyErr",t("verifyNeedToken"));return;}
+  if(crackedSecret||R.audit.findings.some(f=>f.id==="weak-secret")){
+    dictChecked=true;showErr("verifyErr",t("dictAlready"));renderDashboard();return;}
+  const alg=R.audit.alg;
+  if(!HS_HASH[alg]){showErr("verifyErr",t("dictOnlyHs")+(alg||"—")+".");return;}
+  const btn=$("dictBtn");btn.disabled=true;
+  const target=R.parsed.signature,tokenAtStart=R.parsed.token;
+  let found=null;
+  try{
+    for(let i=0;i<WEAK_SECRETS.length;i++){
+      const sig=await hmacSign(alg,WEAK_SECRETS[i],R.parsed.signingInput);
+      if(bytesToB64url(sig)===target){found=WEAK_SECRETS[i];break;}
+      if(i%25===0){btn.textContent=t("dictRunning")+(i+1)+"/"+WEAK_SECRETS.length;
+        await new Promise(r=>setTimeout(r,0));}
+    }
+  }finally{btn.disabled=false;btn.textContent=t("dictBtn");}
+  if(!R||R.parsed.token!==tokenAtStart)return;
+  dictChecked=true;
+  if(found){
+    crackedSecret=found;
+    if(!R.audit.findings.some(f=>f.id==="weak-secret"))
+      R.audit.findings.unshift(weakSecretFinding());
+    sigState="valid";syncSigFinding();
+    showErr("verifyErr",t("dictCracked")+found+t("dictCracked2"));
+    log(lang==="ar"?"🚨 وُجد السر في القاموس (القيمة في قسم التحقق محلياً فقط).":"🚨 Secret found in dictionary (value shown locally in the verification section only).");
+  }else{
+    const b=$("verifyOk");b.textContent=t("dictSafe")+WEAK_SECRETS.length+t("dictSafe2");b.classList.add("show");
+    log(t("dictSafe")+WEAK_SECRETS.length+t("dictSafe2"));
+  }
+  renderDashboard(true);renderFindings();saveHistory();
+}
+function strongSecret(){
+  const b=new Uint8Array(32);crypto.getRandomValues(b);
+  return bytesToB64url(b);
+}
+async function buildToken(header,payload,secret){
+  const enc=o=>bytesToB64url(new TextEncoder().encode(JSON.stringify(o)));
+  const input=enc(header)+"."+enc(payload);
+  if(!secret)return input+".";
+  const sig=await hmacSign(header.alg||"HS256",secret,input);
+  return input+"."+bytesToB64url(sig);
+}
+async function makeSample(kind){
+  try{
+    const now=Math.floor(Date.now()/1000);
+    const base={iss:"https://auth.example.com",aud:"api.example.com",sub:"user-42",
+      iat:now,nbf:now,exp:now+3600,jti:bytesToB64url(crypto.getRandomValues(new Uint8Array(12)))};
+    let header={alg:"HS256",typ:"JWT",kid:"key-2026-01"},payload={...base},secret=strongSecret();
+    if(kind==="expired")payload={...base,iat:now-7200,nbf:now-7200,exp:now-3600};
+    if(kind==="none"){header={alg:"none",typ:"JWT"};payload={...base,role:"admin"};secret=null;}
+    if(kind==="weak"){secret="secret";payload={...base,role:"user"};}
+    if(kind==="kid"){header={alg:"HS256",typ:"JWT",kid:"../../dev/null' OR '1'='1"};
+      payload={...base};delete payload.iss;delete payload.aud;}
+    const token=await buildToken(header,payload,secret);
+    $("tokenInput").value=token;
+    if(secret)$("secretInput").value=secret;
+    if(!runAudit(true))return;
+    if(secret)log(t("sampleSecretNote"));
+    const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+    $("dashCard").scrollIntoView({behavior:reduced?"auto":"smooth",block:"start"});
+    if(secret&&HS_HASH[R.audit.alg]){await verifySignature();await dictionaryTest();}
+  }catch(e){showErr("inputErr",t("sampleFailed")+(e&&e.message||e));log(t("sampleFailed")+(e&&e.message||e));}
+}
+function defaultGenClaims(){
+  const now=Math.floor(Date.now()/1000);
+  return{iss:"https://auth.example.com",aud:"api.example.com",sub:"user-42",
+    iat:now,nbf:now,exp:now+3600,jti:bytesToB64url(crypto.getRandomValues(new Uint8Array(12)))};
+}
+async function generateToken(){
+  hideBox("genErr");hideBox("genWarn");
+  let claims;
+  try{claims=JSON.parse($("genClaims").value);}
+  catch(e){showErr("genErr",t("genBadJson")+(e&&e.message||e));return;}
+  if(!claims||typeof claims!=="object"||Array.isArray(claims)){showErr("genErr",t("genClaimsObject"));return;}
+  const secret=$("genSecret").value;
+  if(!secret){showErr("genErr",t("genNeedSecret"));return;}
+  if(secret.length<16||WEAK_SECRETS.includes(secret)){
+    const w=$("genWarn");w.textContent=t("genWeakSecretWarn");w.classList.add("show");log(t("genWeakSecretWarn"));}
+  try{
+    const token=await buildToken({alg:"HS256",typ:"JWT",kid:"key-2026-01"},claims,secret);
+    $("genOut").value=token;log(t("genDone"));
+  }catch(e){showErr("genErr",t("genFailed")+(e&&e.message||e));}
+}
+function summaryText(){
+  if(!R)return t("noToken");
+  const a=R.audit;
+  const lines=[t("summaryTitle"),(lang==="ar"?"الدرجة: ":"Score: ")+a.score+"/100 ("+a.grade+")",
+    (lang==="ar"?"الخوارزمية: ":"Algorithm: ")+(a.alg||"—")+" · "+validityDisplay()+" · "+sigLabel()];
+  if(a.cap<100)lines.push(t("capNote")+(sigState==="invalid"?t("capSigInvalid"):t("capCritical"))+".");
+  if(a.totalDed>100)lines.push(t("dedOverNote"));
+  a.findings.forEach(f=>lines.push("["+sevLabel(f.sev)+(f.ded?" −"+f.ded:"")+"] "+(lang==="ar"?f.titleAr:f.titleEn)));
+  lines.push("https://murtaza-omr.github.io/jwt-security-audit-studio/");
+  return lines.join("\n");
+}
+async function copyText(text,errId){
+  if(!text||!String(text).trim()){
+    if(errId)showErr(errId,t("genNoOutput"));log(t("copyFailed"));return;}
+  try{await navigator.clipboard.writeText(text);log(t("copied"));return;}
+  catch(e){
+    try{
+      const ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+      document.body.appendChild(ta);ta.select();
+      const ok=document.execCommand&&document.execCommand("copy");
+      ta.remove();
+      if(ok){log(t("copied"));return;}
+      throw new Error("copy command refused");
+    }catch(e2){
+      if(errId)showErr(errId,t("copyFailed"));
+      log(t("copyFailed")+" "+(e2&&e2.message||e2));
+    }
+  }
+}
+function exportReport(){
+  hideBox("exportErr");
+  if(!R){showErr("exportErr",t("exportNoToken"));log(t("exportNoToken"));return;}
+  const report={tool:"JWT Security & Session Audit Studio",author:"Programmer Mortada / المبرمج مرتضى",
+    generatedAt:new Date().toISOString(),note:"Signature excluded; sensitive values redacted as [REDACTED]; no exposed secret. Token was audited locally only.",
+    header:redactObj(R.parsed.header),payload:redactObj(R.parsed.payload),score:R.audit.score,grade:R.audit.grade,
+    scoreCap:R.audit.cap,totalDeductions:R.audit.totalDed,counts:R.audit.counts,validity:R.audit.validity,
+    lifetimeSeconds:R.audit.lifetime,signatureStatus:sigState,weakSecretInDictionary:!!crackedSecret,
+    findings:R.audit.findings.map(f=>({severity:f.sev,deduction:f.ded,id:f.id,
+      titleAr:f.titleAr,titleEn:f.titleEn,fixAr:f.fixAr,fixEn:f.fixEn}))};
+  const blob=new Blob([JSON.stringify(report,null,2)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download="jwt-audit-report.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  log(t("exported"));
+}
+/* ===== i18n ===== */
+function applyLang(){
+  document.documentElement.lang=lang;
+  document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+  document.querySelectorAll("[data-i18n]").forEach(el=>{el.textContent=t(el.dataset.i18n);});
+  $("langBtn").textContent=lang==="ar"?"English":"العربية";
+  $("sabInput").placeholder=t("sabPlaceholder");
+  $("sabInput").setAttribute("aria-label",t("sabInputLabel"));
+  $("sabClose").setAttribute("aria-label",t("sabCloseLabel"));
+  renderDashboard();renderDecoded();renderFindings();renderTimeline();renderHistory();renderQuick();
+}
+$("langBtn").addEventListener("click",()=>{lang=lang==="ar"?"en":"ar";applyLang();});
+/* ===== Events ===== */
+$("auditBtn").addEventListener("click",()=>{clearTimeout(debounceTimer);runAudit(false);});
+$("tokenInput").addEventListener("input",()=>{
+  clearTimeout(debounceTimer);
+  debounceTimer=setTimeout(()=>{
+    if($("tokenInput").value.trim())runAudit(false);
+    else clearResults();
+  },300);
+});
+$("clearBtn").addEventListener("click",()=>{
+  clearTimeout(debounceTimer);
+  $("tokenInput").value="";$("secretInput").value="";$("jwkInput").value="";
+  $("genSecret").value="";$("genOut").value="";
+  hideBox("verifyOk");hideBox("verifyErr");hideBox("genErr");hideBox("genWarn");hideBox("exportErr");
+  sabHistory.length=0;$("sabMsgs").innerHTML="";sabBusy=false;
+  clearResults();
+  $("logBox").textContent="";log(t("cleared"));});
+$("fileInput").addEventListener("change",async e=>{
+  const f=e.target.files&&e.target.files[0];if(!f)return;
+  try{
+    if(f.size>256*1024){showErr("inputErr",t("fileTooBig"));log(t("fileTooBig"));return;}
+    const text=await f.text();
+    const cands=text.match(/[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]*){2,4}/g)||[];
+    cands.sort((a,b)=>b.split(".").length-a.split(".").length||b.length-a.length);
+    $("tokenInput").value=cands.length?cands[0]:text.trim();
+    if(runAudit(false))log(t("fileLoaded"));
+  }catch(err){showErr("inputErr",t("fileReadErr")+(err&&err.message||err));log(t("fileReadErr")+(err&&err.message||err));}
+  finally{e.target.value="";}
+});
+document.querySelectorAll("[data-sample]").forEach(b=>b.addEventListener("click",()=>makeSample(b.dataset.sample)));
+$("verifyBtn").addEventListener("click",verifySignature);
+$("dictBtn").addEventListener("click",dictionaryTest);
+$("genSecretBtn").addEventListener("click",()=>{$("genSecret").value=strongSecret();});
+$("genTimesBtn").addEventListener("click",()=>{
+  try{const c=JSON.parse($("genClaims").value);const now=Math.floor(Date.now()/1000);
+    c.iat=now;c.nbf=now;c.exp=now+3600;$("genClaims").value=JSON.stringify(c,null,2);}
+  catch(e){$("genClaims").value=JSON.stringify(defaultGenClaims(),null,2);}});
+$("genBtn").addEventListener("click",generateToken);
+$("genCopyBtn").addEventListener("click",()=>{hideBox("genErr");copyText($("genOut").value,"genErr");});
+$("genAuditBtn").addEventListener("click",()=>{
+  if(!$("genOut").value.trim()){showErr("genErr",t("genNoOutput"));log(t("genNoOutput"));return;}
+  hideBox("genErr");
+  $("tokenInput").value=$("genOut").value;$("secretInput").value=$("genSecret").value;
+  runAudit(false);
+  const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  $("dashCard").scrollIntoView({behavior:reduced?"auto":"smooth",block:"start"});});
+$("exportBtn").addEventListener("click",exportReport);
+$("copySummaryBtn").addEventListener("click",()=>{hideBox("exportErr");
+  if(!R){showErr("exportErr",t("exportNoToken"));log(t("exportNoToken"));return;}
+  copyText(summaryText(),"exportErr");});
+$("clearHistBtn").addEventListener("click",()=>{
+  try{localStorage.removeItem("jwt-audit-history");}catch(e){}
+  renderHistory();log(t("histCleared"));});
+setInterval(()=>{
+  if(!R)return;
+  const now=Math.floor(Date.now()/1000),a=R.audit;
+  const crossed=prevTickSec!==null&&((a.exp!==null&&prevTickSec<a.exp&&now>=a.exp)||
+    (a.nbf!==null&&prevTickSec<a.nbf&&now>=a.nbf));
+  prevTickSec=now;
+  if(crossed){
+    runAudit(false,{sigState,crackedSecret,dictChecked});
+    log(lang==="ar"?"⏰ عبر التوكن حدّ صلاحية الآن — أُعيد التدقيق حياً.":"⏰ Token just crossed a validity boundary — re-audited live.");
+    return;
+  }
+  renderTimeline();
+  if(a.exp!==null)$("kRemain").textContent=Math.abs(a.exp)>8.64e12?t("outOfRange"):a.exp>now?fmtDur(a.exp-now):"−"+fmtDur(now-a.exp);
+},1000);
+/* ===== Sabouna AI ===== */
+const sabHistory=[];
+function addMsg(text,who){
+  const d=document.createElement("div");d.className="msg "+who;d.textContent=text;
+  $("sabMsgs").appendChild(d);$("sabMsgs").scrollTop=$("sabMsgs").scrollHeight;return d;
+}
+function renderQuick(){
+  $("sabQuick").innerHTML="";
+  ["q1","q2","q3","q4","q5"].forEach(k=>{
+    const b=document.createElement("button");b.type="button";b.textContent=t(k);
+    b.addEventListener("click",()=>askSab(t(k)));$("sabQuick").appendChild(b);});
+}
+function localAnswer(q){
+  const s=q.toLowerCase(),ar=lang==="ar";
+  if(/توقيعي صحيح|هل التوقيع|signature (valid|correct|ok)|is my signature/.test(s)){
+    if(!R)return ar?"لا توكن مدقّق بعد. الصق توكنك أولاً، ثم تحقق من توقيعه في قسم التحقق وسأخبرك بالنتيجة الفعلية."
+      :"No token audited yet. Paste your token first, then verify it in the verification section and I will report the real result.";
+    if(sigState==="valid")return ar?"✔ نعم، توقيع توكنك الحالي صحيح فعلياً بـWebCrypto — صادر ممن يملك السر/المفتاح الخاص ولم يُعدَّل."
+      :"✔ Yes, your current token signature is genuinely valid via WebCrypto — issued by whoever holds the secret/private key and unmodified.";
+    if(sigState==="invalid")return ar?"✘ لا، توقيع توكنك الحالي خاطئ فعلياً — السر/المفتاح لا يطابق أو عُدّل التوكن، ودرجته مسقوفة عند 34. لا تثق بمطالباته."
+      :"✘ No, your current token signature is genuinely invalid — wrong secret/key or a modified token, and its score is capped at 34. Do not trust its claims.";
+    if(sigState==="none")return ar?"توكنك الحالي بلا توقيع أصلاً (جزء ثالث فارغ) — أي شخص يستطيع صناعته. ارفضه على الخادم."
+      :"Your current token has no signature at all (empty third part) — anyone can craft it. Reject it server-side.";
+    if(sigState==="unsupported")return ar?"خوارزمية توكنك ("+(R.audit.alg||"—")+") غير مدعومة للتحقق في هذا التطبيق (قيد التطبيق، لا المتصفح) — تدقيقها الأمني يعمل، لكن لا نتيجة تحقق فعلية هنا."
+      :"Your token algorithm ("+(R.audit.alg||"—")+") is not supported for verification in this app (an app limitation, not the browser) — its audit works, but there is no real verification result here.";
+    return ar?"لم يُتحقق من توقيع توكنك الحالي بعد. أدخل سرّ التوقيع (HS) أو المفتاح العام JWK (RS/ES) في قسم التحقق واضغط «تحقق من التوقيع» — كل ذلك محلي على جهازك."
+      :"Your current token signature has not been verified yet. Enter the signing secret (HS) or public JWK (RS/ES) in the verification section and press Verify — all local on your device.";
+  }
+  if(/متى ينتهي|ينتهي توكني|when does my token expire|token expire|expiry of my/.test(s)){
+    if(!R)return ar?"لا توكن مدقّق بعد. الصق توكنك وسأقرأ وقت انتهائه من exp الفعلي."
+      :"No token audited yet. Paste your token and I will read its expiry from the real exp.";
+    const a=R.audit,now=Math.floor(Date.now()/1000);
+    if(a.exp===null)return a.validity==="invalid"
+      ?(ar?"exp في توكنك ليس رقماً صالحاً، فلا وقت انتهاء يمكن قراءته — هذه نتيجة نوع غير صالح في التدقيق."
+        :"exp in your token is not a valid number, so no expiry time can be read — an invalid-type finding in the audit.")
+      :(ar?"توكنك الحالي بلا exp أصلاً — لا ينتهي أبداً، وهذه نتيجة عالية الخطورة. ضع exp قصيراً."
+        :"Your current token has no exp at all — it never expires, a high-severity finding. Set a short exp.");
+    return (ar?"ينتهي توكنك الحالي عند ":"Your current token expires at ")+fmtDateSec(a.exp)
+      +(Math.abs(a.exp)>8.64e12?"":a.exp>now
+        ?(ar?" — متبقٍّ "+fmtDur(a.exp-now)+".":" — "+fmtDur(a.exp-now)+" remaining.")
+        :(ar?" — انتهى منذ "+fmtDur(now-a.exp)+".":" — expired "+fmtDur(now-a.exp)+" ago."));
+  }
+  if(/درجة توكني|درجتي|score of my|my token score|my score|نتيجة توكني/.test(s)){
+    if(!R)return ar?"لا توكن مدقّق بعد. الصق توكنك أو جرّب عيّنة «توكن سليم» وسأقرأ درجته من بياناتك الفعلية."
+      :"No token audited yet. Paste your token or try the Healthy sample and I will read its score from your actual data.";
+    const a=R.audit,top=a.findings.find(f=>f.ded>0);
+    return (ar?"درجة توكنك الحالي "+a.score+"/100 ("+a.grade+")، صلاحيته: "+validityDisplay()
+      + "، خوارزميته "+(a.alg||"—")+"، وتوقيعه "+sigLabel()+"."
+      :"Your current token scores "+a.score+"/100 ("+a.grade+"), validity: "+validityDisplay()
+      +", algorithm "+(a.alg||"—")+", signature "+sigLabel()+".")
+      +(top?(ar?" أخطر نتيجة: "+top.titleAr+" (−"+top.ded+"). إصلاحها: "+top.fixAr
+        :" Worst finding: "+top.titleEn+" (−"+top.ded+"). Fix: "+top.fixEn)
+        :(ar?" لا خصومات — توكن نظيف.":" No deductions — a clean token."));
+  }
+  if(/alg=none|خوارزمية none|بلا توقيع|unsigned token/.test(s))
+    return ar?"alg=none يعني توكن بلا توقيع أصلاً: أي شخص يصنع توكناً بأي مطالبات (دور admin مثلاً) ويقبله خادم معطّل التحقق. الإصلاح: ارفض none نهائياً وثبّت قائمة خوارزميات مسموحة على الخادم، ولا تثق بخوارزمية يختارها التوكن نفسه."
+      :"alg=none means an entirely unsigned token: anyone can craft one with any claims (e.g. an admin role) and a broken server will accept it. Fix: reject none outright, pin an algorithm allow-list on the server, and never trust an algorithm chosen by the token itself.";
+  if(/فحص القاموس|سرّ ضعيف|سر ضعيف|weak secret|dictionary (check|test)/.test(s))
+    return ar?"فحص القاموس هنا يجرّب "+WEAK_SECRETS.length+" سراً شائعاً معروفاً على توكنك أنت محلياً بـHMAC فعلي. إن طابق، فأي شخص يزوّر توكناتك فوراً. الحل: سرّ عشوائي 32 بايت على الأقل من مولّد آمن، محفوظ في خزنة أسرار على الخادم، مع تدوير فوري عند الشك."
+      :"The dictionary check here tests "+WEAK_SECRETS.length+" known common secrets against your own token locally with real HMAC. A match means anyone can forge your tokens instantly. The cure: a random secret of at least 32 bytes from a secure generator, kept in a server secret vault, rotated immediately on suspicion.";
+  if(/أصلح نتائجي|اصلح نتائجي|fix my findings|إصلاح نتائجي|كيف أصلح/.test(s)){
+    if(!R)return ar?"دقّق توكناً أولاً وسأرتّب لك إصلاحاته من الأحرج. عموماً: ارفض none، exp قصير، iss/aud ثابتان، لا أسرار في payload، وسرّ قوي أو RS256/ES256."
+      :"Audit a token first and I will order its fixes from most critical. Generally: reject none, short exp, fixed iss/aud, no secrets in the payload, and a strong secret or RS256/ES256.";
+    const bad=R.audit.findings.filter(f=>f.ded>0).slice(0,4);
+    if(!bad.length)return ar?"لا خصومات على توكنك الحالي — أبقِ exp قصيراً والسر قوياً ودوّره دورياً."
+      :"No deductions on your current token — keep exp short, the secret strong, and rotate it periodically.";
+    return (ar?"إصلاحات توكنك بالأولوية:\n":"Your token fixes by priority:\n")
+      +bad.map((f,i)=>(i+1)+") "+(ar?f.titleAr:f.titleEn)+" — "+(ar?f.fixAr:f.fixEn)).join("\n");
+  }
+  if(/خصوصية هذا|privacy of this|يغادر جهازي|leave my device|بياناتي محلية/.test(s))
+    return ar?"توكنك وأسرارك لا تغادر جهازك أبداً: الفك والتدقيق والتحقق وفحص القاموس كلها محلياً في متصفحك، والسجل يحفظ بصمة مختصرة فقط. أسئلتك العامة لي وحدها قد تُرسل لخدمة صابونة، دون أي بيانات من توكنك أو إجاباتي المحلية."
+      :"Your token and secrets never leave your device: decoding, auditing, verification and the dictionary test are all local in your browser, and history keeps only a short fingerprint. Only your general questions to me may go to the Sabouna service, with no token data and none of my local answers.";
+  if(/كيف أستخدم|كيف استخدم|طريقة الاستخدام|how do i use|how to use this|\buse this\b/.test(s))
+    return ar?"طريقة الاستخدام: ١) الصق توكنك أو ارفع ملفاً أو جرّب عيّنة. ٢) اقرأ لوحة التحكم والنتائج بخصوماتها المعلنة. ٣) تحقق من التوقيع بسرّك أو مفتاح JWK العام. ٤) افحص القاموس إن كان HS. ٥) راقب الخط الزمني والعدّاد، وصدّر التقرير. كل شيء محلي."
+      :"How to use: 1) Paste your token, upload a file, or try a sample. 2) Read the dashboard and findings with their declared deductions. 3) Verify the signature with your secret or public JWK. 4) Run the dictionary check if HS. 5) Watch the timeline and countdown, then export the report. Everything is local.";
+  if(/تواصل|contact|من صنع|who made|who built/.test(s))
+    return ar?"صنع هذا المشروع المبرمج مرتضى / Programmer Mortada. للتواصل: إنستغرام @hd34، هاتف +17633422732 و+447576061496."
+      :"This project was made by Programmer Mortada / المبرمج مرتضى. Contact: Instagram @hd34, phone +17633422732 and +447576061496.";
+  if(/ما هذا المشروع|ما هذا الاستوديو|what is this project|what is this studio|what is this app/.test(s))
+    return ar?"هذا استوديو تدقيق JWT وأمان الجلسات من المبرمج مرتضى: يفك توكنك فعلياً، يدقّقه بقواعد أمنية حقيقية ودرجة شفافة، يتحقق من توقيعه بـWebCrypto، يفحص سرّه الضعيف محلياً، ويعرض خطه الزمني الحي — دون أن يغادر التوكن جهازك أبداً."
+      :"This is the JWT Security & Session Audit Studio by Programmer Mortada: it really decodes your token, audits it with real security rules and a transparent score, verifies its signature with WebCrypto, checks for a weak secret locally, and shows its live timeline — without the token ever leaving your device.";
+  return null;
+}
+async function askSab(q){
+  if(!q.trim()||sabBusy)return;
+  addMsg(q,"me");
+  const local=localAnswer(q);
+  if(local){addMsg(local,"bot");return;}
+  sabBusy=true;
+  const thinking=addMsg(t("thinking")+"…","bot");
+  const ctrl=("AbortController" in window)?new AbortController():null;
+  const timer=ctrl?setTimeout(()=>ctrl.abort(),20000):null;
+  try{
+    const res=await fetch("https://sabouna-ai-production.up.railway.app/api/assistant/chat",{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      signal:ctrl?ctrl.signal:undefined,
+      body:JSON.stringify({message:q,project:"jwt-security-audit-studio",lang,history:sabHistory.slice(-10)})});
+    const data=await res.json().catch(()=>({}));
+    if(!res.ok)throw new Error(data.error||("HTTP "+res.status));
+    const reply=data.reply||data.error||t("unavailable");
+    thinking.textContent=reply;
+    if(data.reply){
+      sabHistory.push({role:"user",content:q},{role:"assistant",content:reply});
+      while(sabHistory.length>20)sabHistory.shift();
+    }
+  }catch(e){thinking.textContent=t("unavailable");}
+  finally{if(timer)clearTimeout(timer);sabBusy=false;}
+}
+$("sabForm").addEventListener("submit",e=>{e.preventDefault();const v=$("sabInput").value;$("sabInput").value="";askSab(v);});
+$("sabBtn").addEventListener("click",()=>{
+  const p=$("sabPanel"),open=p.classList.toggle("open");
+  $("sabBtn").setAttribute("aria-expanded",String(open));
+  if(open&&!$("sabMsgs").children.length)
+    addMsg(lang==="ar"?"أهلاً! أنا صابونة AI 🔴 اسألني عن توكنك الحالي أو نتائج تدقيقه أو كيف تصلحها — أجيب من بياناتك الفعلية محلياً."
+      :"Hi! I am Sabouna AI 🔴 Ask me about your current token, its audit findings, or how to fix them — I answer from your actual data locally.","bot");
+});
+function closeSab(){
+  $("sabPanel").classList.remove("open");
+  $("sabBtn").setAttribute("aria-expanded","false");
+  $("sabBtn").focus();
+}
+$("sabClose").addEventListener("click",closeSab);
+addEventListener("keydown",e=>{
+  if(e.key==="Escape"&&$("sabPanel").classList.contains("open"))closeSab();
+});
+function moveEyes(x,y){
+  const r=$("sabBtn").getBoundingClientRect();
+  const dx=x-(r.left+r.width/2),dy=y-(r.top+r.height/2);
+  const d=Math.max(1,Math.hypot(dx,dy)),m=Math.min(3.2,d/28);
+  document.documentElement.style.setProperty("--ex",(dx/d*m)+"px");
+  document.documentElement.style.setProperty("--ey",(dy/d*m)+"px");
+}
+addEventListener("pointermove",e=>moveEyes(e.clientX,e.clientY),{passive:true});
+addEventListener("touchmove",e=>{if(e.touches[0])moveEyes(e.touches[0].clientX,e.touches[0].clientY);},{passive:true});
+addEventListener("pointerdown",e=>moveEyes(e.clientX,e.clientY),{passive:true});
+addEventListener("touchstart",e=>{if(e.touches[0])moveEyes(e.touches[0].clientX,e.touches[0].clientY);},{passive:true});
+/* ===== Init ===== */
+$("genClaims").value=JSON.stringify(defaultGenClaims(),null,2);
+$("genSecret").value=strongSecret();
+applyLang();log(t("logInit"));
+</script>
+</body>
+</html>
