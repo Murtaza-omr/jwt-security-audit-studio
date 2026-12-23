@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>استوديو تدقيق JWT وأمان الجلسات | JWT Security &amp; Session Audit Studio — المبرمج مرتضى</title>
-<meta name="description" content="استوديو تدقيق أمني حقيقي لتوكنات JWT في المتصفح: فكّ وتدقيق قواعد ودرجة خطورة شفافة وتحقق توقيع WebCrypto وفحص سرّ ضعيف محلي. A real in-browser JWT security audit studio by Programmer Mortada.">
+<title>استوديو تدقيق JWT وأمان الجلسات | JWT Security &amp; Session Audit Studio — المطور مرتضى</title>
+<meta name="description" content="استوديو تدقيق أمني حقيقي لتوكنات JWT في المتصفح: فكّ وتدقيق قواعد ودرجة خطورة شفافة وتحقق توقيع WebCrypto وفحص سرّ ضعيف محلي. A real in-browser JWT security audit studio by Developer Mortada.">
 <style>
 :root{--bg:#070b18;--bg2:#101331;--card:rgba(255,255,255,.055);--line:rgba(255,255,255,.14);--text:#eef2ff;--muted:#a7b2d8;--acc:#38e1c6;--acc2:#7c8cff;--warn:#ffb648;--bad:#ff5d73;--ok:#3ee08a;--rose:#ff8fa5;--crit:#ff2d55}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
@@ -545,7 +545,7 @@ const $=id=>document.getElementById(id);
 const T={
 ar:{badge:"🛡️ أمن سيبراني دفاعي — تدقيق حقيقي محلي",title:"استوديو تدقيق JWT وأمان الجلسات",
 subtitle:"الصق توكن JWT الخاص بك فيُفكّ فعلياً في متصفحك، ويُدقَّق بقواعد أمنية حقيقية ودرجة خطورة شفافة بخصومات معلنة، مع تحقق توقيع فعلي بـWebCrypto وفحص سرّ ضعيف محلي وخط زمني حي ومولّد توكن آمن.",
-credit:"المبرمج مرتضى / Programmer Mortada",
+credit:"المطور مرتضى / Developer Mortada",
 privacy:"🔒 خصوصية صريحة: التوكن والأسرار لا تغادر جهازك أبداً — كل الفك والتدقيق والتحقق وفحص القاموس يجري محلياً في متصفحك، ولا يُحفظ التوكن الكامل أو أي سرّ في أي مكان (سجلّ التدقيقات يحفظ بصمة مختصرة فقط).",
 dashTitle:"لوحة التحكم — مؤشرات محسوبة من توكنك الفعلي",dashHint:"الدرجة تبدأ من 100 وتُخصم منها نقاط معلنة لكل نتيجة أدناه — لا أرقام زينة. حدّث التوكن تتحدث اللوحة والرسوم فوراً.",
 kScore:"درجة الأمان /100",kFindings:"النتائج (حرجة/عالية/متوسطة/منخفضة/معلومة)",kValid:"حالة الصلاحية",kRemain:"العمر المتبقي",
@@ -623,10 +623,10 @@ sabCloseLabel:"إغلاق صابونة AI",sabInputLabel:"اسأل صابونة 
 verifyUnsupportedNote:"ملاحظة صريحة: خوارزميات PS256/384/512 وEdDSA غير مدعومة للتحقق في هذا التطبيق (قيد التطبيق نفسه، لا المتصفح) — تدقيقها الأمني أعلاه يعمل كاملاً، والتحقق الفعلي متاح لـHS وRS وES.",
 dictAlready:"فحص القاموس أُجري سابقاً على هذا التوكن ووجد السر — لن يُخصم مرتين. غيّر السر وأعد الإصدار.",
 sampleFailed:"تعذّر بناء العيّنة: ",genFailed:"تعذّر توليد التوكن: ",
-summaryTitle:"ملخص تدقيق JWT — المبرمج مرتضى"},
+summaryTitle:"ملخص تدقيق JWT — المطور مرتضى"},
 en:{badge:"🛡️ Defensive cybersecurity — real local audit",title:"JWT Security & Session Audit Studio",
 subtitle:"Paste your own JWT and it is really decoded in your browser, audited with real security rules and a transparent severity score with declared deductions, with real WebCrypto signature verification, a local weak-secret check, a live timeline, and a secure token generator.",
-credit:"Programmer Mortada / المبرمج مرتضى",
+credit:"Developer Mortada / المطور مرتضى",
 privacy:"🔒 Explicit privacy: your token and secrets never leave your device — all decoding, auditing, verification and dictionary testing run locally in your browser, and neither the full token nor any secret is stored anywhere (the audit history keeps only a short fingerprint).",
 dashTitle:"Dashboard — indicators computed from your actual token",dashHint:"The score starts at 100 and loses declared points per finding below — no decorative numbers. Change the token and the dashboard and charts update instantly.",
 kScore:"Security score /100",kFindings:"Findings (crit/high/med/low/info)",kValid:"Validity state",kRemain:"Remaining lifetime",
@@ -704,7 +704,7 @@ sabCloseLabel:"Close Sabouna AI",sabInputLabel:"Ask Sabouna AI",
 verifyUnsupportedNote:"Honest note: PS256/384/512 and EdDSA are not supported for verification in this app (a limitation of this app, not the browser) — their security audit above works fully, and real verification is available for HS, RS, and ES.",
 dictAlready:"The dictionary test already ran on this token and found the secret — it will not be deducted twice. Rotate the secret and reissue.",
 sampleFailed:"Could not build the sample: ",genFailed:"Could not generate the token: ",
-summaryTitle:"JWT audit summary — Programmer Mortada"}};
+summaryTitle:"JWT audit summary — Developer Mortada"}};
 let lang="ar",R=null,sigState="unchecked",crackedSecret=null,lastCheck=null,dictChecked=false,sabBusy=false,debounceTimer=null,prevTickSec=null;
 const t=k=>T[lang][k]||k;
 function log(msg){const b=$("logBox");const time=new Date().toLocaleTimeString(lang==="ar"?"ar-EG":"en-GB");
@@ -1094,7 +1094,7 @@ async function copyText(text,errId){
 function exportReport(){
   hideBox("exportErr");
   if(!R){showErr("exportErr",t("exportNoToken"));log(t("exportNoToken"));return;}
-  const report={tool:"JWT Security & Session Audit Studio",author:"Programmer Mortada / المبرمج مرتضى",
+  const report={tool:"JWT Security & Session Audit Studio",author:"Developer Mortada / المطور مرتضى",
     generatedAt:new Date().toISOString(),note:"Signature excluded; sensitive values redacted as [REDACTED]; no exposed secret. Token was audited locally only.",
     header:redactObj(R.parsed.header),payload:redactObj(R.parsed.payload),score:R.audit.score,grade:R.audit.grade,
     scoreCap:R.audit.cap,totalDeductions:R.audit.totalDed,counts:R.audit.counts,validity:R.audit.validity,
@@ -1261,11 +1261,11 @@ function localAnswer(q){
     return ar?"طريقة الاستخدام: ١) الصق توكنك أو ارفع ملفاً أو جرّب عيّنة. ٢) اقرأ لوحة التحكم والنتائج بخصوماتها المعلنة. ٣) تحقق من التوقيع بسرّك أو مفتاح JWK العام. ٤) افحص القاموس إن كان HS. ٥) راقب الخط الزمني والعدّاد، وصدّر التقرير. كل شيء محلي."
       :"How to use: 1) Paste your token, upload a file, or try a sample. 2) Read the dashboard and findings with their declared deductions. 3) Verify the signature with your secret or public JWK. 4) Run the dictionary check if HS. 5) Watch the timeline and countdown, then export the report. Everything is local.";
   if(/تواصل|contact|من صنع|who made|who built/.test(s))
-    return ar?"صنع هذا المشروع المبرمج مرتضى / Programmer Mortada. للتواصل: إنستغرام @hd34، هاتف +17633422732 و+447576061496."
-      :"This project was made by Programmer Mortada / المبرمج مرتضى. Contact: Instagram @hd34, phone +17633422732 and +447576061496.";
+    return ar?"صنع هذا المشروع المطور مرتضى / Developer Mortada. للتواصل: إنستغرام @hd34، هاتف +17633422732 و+447576061496."
+      :"This project was made by Developer Mortada / المطور مرتضى. Contact: Instagram @hd34, phone +17633422732 and +447576061496.";
   if(/ما هذا المشروع|ما هذا الاستوديو|what is this project|what is this studio|what is this app/.test(s))
-    return ar?"هذا استوديو تدقيق JWT وأمان الجلسات من المبرمج مرتضى: يفك توكنك فعلياً، يدقّقه بقواعد أمنية حقيقية ودرجة شفافة، يتحقق من توقيعه بـWebCrypto، يفحص سرّه الضعيف محلياً، ويعرض خطه الزمني الحي — دون أن يغادر التوكن جهازك أبداً."
-      :"This is the JWT Security & Session Audit Studio by Programmer Mortada: it really decodes your token, audits it with real security rules and a transparent score, verifies its signature with WebCrypto, checks for a weak secret locally, and shows its live timeline — without the token ever leaving your device.";
+    return ar?"هذا استوديو تدقيق JWT وأمان الجلسات من المطور مرتضى: يفك توكنك فعلياً، يدقّقه بقواعد أمنية حقيقية ودرجة شفافة، يتحقق من توقيعه بـWebCrypto، يفحص سرّه الضعيف محلياً، ويعرض خطه الزمني الحي — دون أن يغادر التوكن جهازك أبداً."
+      :"This is the JWT Security & Session Audit Studio by Developer Mortada: it really decodes your token, audits it with real security rules and a transparent score, verifies its signature with WebCrypto, checks for a weak secret locally, and shows its live timeline — without the token ever leaving your device.";
   return null;
 }
 async function askSab(q){

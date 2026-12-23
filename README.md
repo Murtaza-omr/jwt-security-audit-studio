@@ -1,10 +1,10 @@
 # استوديو تدقيق JWT وأمان الجلسات | JWT Security & Session Audit Studio
 
-**المبرمج مرتضى / Programmer Mortada** — أمن سيبراني دفاعي | Defensive Cybersecurity
+**المطور مرتضى / Developer Mortada** — أمن سيبراني دفاعي | Defensive Cybersecurity
 
 🔗 المعاينة الحية | Live preview: https://murtaza-omr.github.io/jwt-security-audit-studio/
 📦 المستودع | Repository: https://github.com/Murtaza-omr/jwt-security-audit-studio
-🌐 منصة المبرمج مرتضى | Mortada Platform: https://murtaza-omr.github.io/
+🌐 منصة المطور مرتضى | Mortada Platform: https://murtaza-omr.github.io/
 
 ## العربية
 
@@ -54,4 +54,4 @@ A complete real in-browser JWT security audit studio — **your token and secret
 - Instagram: [@hd34](https://instagram.com/hd34)
 - Phone: [+17633422732](tel:+17633422732) · [+447576061496](tel:+447576061496)
 
-**المبرمج مرتضى / Programmer Mortada**
+**المطور مرتضى / Developer Mortada**
